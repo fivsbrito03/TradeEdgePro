@@ -1,0 +1,2821 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TradeEdge Pro — Gestão de Apostas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Syne:wght@400;500;600;700;800&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0a0c0f;
+  --bg2: #111418;
+  --bg3: #181c22;
+  --bg4: #1e2329;
+  --border: rgba(255,255,255,0.07);
+  --border2: rgba(255,255,255,0.13);
+  --text: #e8eaed;
+  --muted: #6b7280;
+  --muted2: #4b5563;
+  --green: #00e676;
+  --green-dim: rgba(0,230,118,0.12);
+  --green-glow: rgba(0,230,118,0.25);
+  --red: #ff4444;
+  --red-dim: rgba(255,68,68,0.12);
+  --amber: #ffb300;
+  --amber-dim: rgba(255,179,0,0.12);
+  --blue: #4fc3f7;
+  --blue-dim: rgba(79,195,247,0.12);
+  --purple: #ce93d8;
+  --accent: #00e676;
+  --radius: 10px;
+  --radius-lg: 16px;
+  --font-main: 'Instrument Sans', sans-serif;
+  --font-display: 'Syne', sans-serif;
+  --font-mono: 'DM Mono', monospace;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+html { scroll-behavior: smooth; }
+body { background: var(--bg); color: var(--text); font-family: var(--font-main); font-size: 14px; min-height: 100vh; overflow-x: hidden; }
+
+/* SCROLLBAR */
+::-webkit-scrollbar { width: 4px; height: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 2px; }
+
+/* LAYOUT */
+.app { display: grid; grid-template-columns: 220px 1fr; grid-template-rows: 56px 1fr; min-height: 100vh; }
+.topbar { grid-column: 1 / -1; background: var(--bg2); border-bottom: 1px solid var(--border); display: flex; align-items: center; padding: 0 24px; gap: 16px; position: sticky; top: 0; z-index: 100; }
+.sidebar { background: var(--bg2); border-right: 1px solid var(--border); padding: 20px 0; position: sticky; top: 56px; height: calc(100vh - 56px); overflow-y: auto; }
+.main { background: var(--bg); overflow-y: auto; }
+
+/* LOGO */
+.logo { font-family: var(--font-display); font-weight: 800; font-size: 18px; letter-spacing: -0.5px; color: var(--text); display: flex; align-items: center; gap: 8px; }
+.logo-dot { width: 8px; height: 8px; background: var(--green); border-radius: 50%; box-shadow: 0 0 8px var(--green); }
+
+/* TOPBAR */
+.topbar-right { margin-left: auto; display: flex; align-items: center; gap: 12px; }
+.banca-badge { background: var(--bg3); border: 1px solid var(--border2); border-radius: 8px; padding: 6px 14px; display: flex; align-items: center; gap: 8px; }
+.banca-label { color: var(--muted); font-size: 11px; font-family: var(--font-mono); text-transform: uppercase; letter-spacing: 0.05em; }
+.banca-value { font-family: var(--font-mono); font-weight: 500; font-size: 16px; color: var(--green); }
+.btn-add { background: var(--green); color: #000; border: none; border-radius: 8px; padding: 8px 16px; font-family: var(--font-main); font-weight: 600; font-size: 13px; cursor: pointer; transition: all 0.15s; display: flex; align-items: center; gap: 6px; }
+.btn-add:hover { background: #33ff8e; transform: translateY(-1px); box-shadow: 0 4px 16px var(--green-glow); }
+
+/* NAV */
+.nav-section { padding: 0 12px; margin-bottom: 6px; }
+.nav-label { font-size: 10px; font-family: var(--font-mono); color: var(--muted2); text-transform: uppercase; letter-spacing: 0.1em; padding: 8px 12px 4px; }
+.nav-item { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 8px; cursor: pointer; transition: all 0.15s; color: var(--muted); font-size: 13px; font-weight: 500; border: 1px solid transparent; }
+.nav-item:hover { background: var(--bg3); color: var(--text); }
+.nav-item.active { background: var(--bg3); color: var(--text); border-color: var(--border2); }
+.nav-item.active .nav-icon { color: var(--green); }
+.nav-icon { font-size: 16px; width: 20px; text-align: center; }
+.nav-badge { margin-left: auto; background: var(--bg4); border-radius: 4px; padding: 1px 6px; font-family: var(--font-mono); font-size: 10px; color: var(--muted); }
+
+/* CONTENT */
+.content { padding: 28px; }
+.page { display: none; }
+.page.active { display: block; }
+
+/* PAGE HEADER */
+.page-header { margin-bottom: 28px; }
+.page-title { font-family: var(--font-display); font-size: 26px; font-weight: 700; letter-spacing: -0.5px; color: var(--text); }
+.page-sub { color: var(--muted); font-size: 13px; margin-top: 4px; }
+
+/* CARDS */
+.card { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius-lg); }
+.card-header { padding: 18px 20px 14px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+.card-title { font-family: var(--font-display); font-weight: 600; font-size: 14px; color: var(--text); }
+.card-body { padding: 20px; }
+
+/* METRIC CARDS */
+.metrics-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 24px; }
+.metric-card { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 18px 20px; position: relative; overflow: hidden; cursor: pointer; transition: border-color 0.15s; }
+.metric-card:hover { border-color: var(--border2); }
+.metric-card::after { content: ''; position: absolute; inset: 0; border-radius: inherit; opacity: 0; transition: opacity 0.3s; }
+.metric-card.green::after { background: radial-gradient(circle at top right, var(--green-dim), transparent 60%); }
+.metric-card.red::after { background: radial-gradient(circle at top right, var(--red-dim), transparent 60%); }
+.metric-card.amber::after { background: radial-gradient(circle at top right, var(--amber-dim), transparent 60%); }
+.metric-card.blue::after { background: radial-gradient(circle at top right, var(--blue-dim), transparent 60%); }
+.metric-card:hover::after { opacity: 1; }
+.metric-label { font-size: 11px; font-family: var(--font-mono); text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted); margin-bottom: 10px; }
+.metric-value { font-family: var(--font-display); font-size: 28px; font-weight: 700; letter-spacing: -1px; }
+.metric-value.green { color: var(--green); }
+.metric-value.red { color: var(--red); }
+.metric-value.amber { color: var(--amber); }
+.metric-value.blue { color: var(--blue); }
+.metric-sub { font-size: 11px; color: var(--muted); margin-top: 6px; display: flex; align-items: center; gap: 4px; }
+.metric-sub .up { color: var(--green); }
+.metric-sub .down { color: var(--red); }
+
+/* GRID LAYOUTS */
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px; }
+.grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; margin-bottom: 14px; }
+.col-span-2 { grid-column: span 2; }
+
+/* TABLES */
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; }
+th { text-align: left; padding: 10px 14px; font-size: 10px; font-family: var(--font-mono); text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted); border-bottom: 1px solid var(--border); white-space: nowrap; }
+td { padding: 12px 14px; font-size: 13px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+tr:last-child td { border-bottom: none; }
+tbody tr { transition: background 0.1s; }
+tbody tr:hover { background: var(--bg3); }
+
+/* BADGES */
+.badge { display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 6px; font-size: 11px; font-weight: 500; font-family: var(--font-mono); }
+.badge-green { background: var(--green-dim); color: var(--green); }
+.badge-red { background: var(--red-dim); color: var(--red); }
+.badge-amber { background: var(--amber-dim); color: var(--amber); }
+.badge-blue { background: var(--blue-dim); color: var(--blue); }
+.badge-gray { background: var(--bg4); color: var(--muted); }
+
+/* CHARTS */
+.chart-container { position: relative; width: 100%; }
+
+/* FORM */
+.form-row { display: grid; gap: 14px; margin-bottom: 14px; }
+.form-row.cols-2 { grid-template-columns: 1fr 1fr; }
+.form-row.cols-3 { grid-template-columns: 1fr 1fr 1fr; }
+.form-row.cols-4 { grid-template-columns: 1fr 1fr 1fr 1fr; }
+.form-group { display: flex; flex-direction: column; gap: 6px; }
+label { font-size: 11px; font-family: var(--font-mono); text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted); }
+input, select, textarea { background: var(--bg3); border: 1px solid var(--border2); border-radius: 8px; padding: 10px 12px; color: var(--text); font-family: var(--font-main); font-size: 13px; transition: border-color 0.15s, box-shadow 0.15s; width: 100%; }
+input:focus, select:focus, textarea:focus { outline: none; border-color: var(--green); box-shadow: 0 0 0 3px var(--green-dim); }
+select option { background: var(--bg3); }
+textarea { resize: vertical; min-height: 80px; }
+
+.btn { padding: 10px 20px; border-radius: 8px; font-family: var(--font-main); font-weight: 600; font-size: 13px; cursor: pointer; transition: all 0.15s; border: none; }
+.btn-primary { background: var(--green); color: #000; }
+.btn-primary:hover { background: #33ff8e; box-shadow: 0 4px 16px var(--green-glow); }
+.btn-secondary { background: var(--bg3); color: var(--text); border: 1px solid var(--border2); }
+.btn-secondary:hover { background: var(--bg4); }
+.btn-danger { background: var(--red-dim); color: var(--red); border: 1px solid rgba(255,68,68,0.2); }
+.btn-danger:hover { background: rgba(255,68,68,0.2); }
+.btn-sm { padding: 6px 12px; font-size: 12px; }
+.btn-icon { background: var(--bg3); border: 1px solid var(--border); border-radius: 6px; padding: 6px 8px; cursor: pointer; color: var(--muted); font-size: 14px; transition: all 0.15s; }
+.btn-icon:hover { color: var(--text); border-color: var(--border2); }
+
+/* PROFIT CHART */
+.profit-line { fill: none; stroke: var(--green); stroke-width: 2px; }
+.profit-area { fill: url(#profitGrad); }
+
+/* TABS */
+.tabs { display: flex; gap: 2px; background: var(--bg3); padding: 4px; border-radius: 10px; margin-bottom: 20px; width: fit-content; }
+.tab { padding: 7px 18px; border-radius: 7px; font-size: 13px; font-weight: 500; cursor: pointer; transition: all 0.15s; color: var(--muted); border: none; background: none; }
+.tab.active { background: var(--bg2); color: var(--text); box-shadow: 0 1px 3px rgba(0,0,0,0.3); }
+.tab-content { display: none; }
+.tab-content.active { display: block; }
+
+/* PROGRESS BAR */
+.progress-bar { height: 4px; background: var(--bg4); border-radius: 2px; overflow: hidden; }
+.progress-fill { height: 100%; border-radius: 2px; transition: width 0.5s; }
+
+/* MODAL */
+.modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.7); backdrop-filter: blur(4px); z-index: 999; display: none; align-items: center; justify-content: center; padding: 20px; }
+.modal-overlay.open { display: flex; }
+.modal { background: var(--bg2); border: 1px solid var(--border2); border-radius: var(--radius-lg); padding: 28px; width: 100%; max-width: 620px; max-height: 90vh; overflow-y: auto; }
+.modal-title { font-family: var(--font-display); font-size: 20px; font-weight: 700; margin-bottom: 24px; display: flex; align-items: center; justify-content: space-between; }
+.modal-close { background: var(--bg3); border: 1px solid var(--border); border-radius: 6px; padding: 4px 8px; cursor: pointer; color: var(--muted); font-size: 16px; }
+.modal-close:hover { color: var(--text); }
+
+/* KALMAN / ROI GAUGE */
+.gauge-wrap { display: flex; align-items: center; justify-content: center; padding: 20px 0; }
+
+/* NOTIFICATION */
+.notification { position: fixed; top: 70px; right: 20px; background: var(--bg2); border: 1px solid var(--border2); border-radius: 10px; padding: 14px 18px; z-index: 9999; display: flex; align-items: center; gap: 10px; font-size: 13px; transform: translateX(120%); transition: transform 0.3s; max-width: 300px; }
+.notification.show { transform: translateX(0); }
+.notification.success { border-color: var(--green); }
+.notification.success::before { content: '✓'; color: var(--green); font-weight: 700; }
+.notification.error { border-color: var(--red); }
+.notification.error::before { content: '✕'; color: var(--red); font-weight: 700; }
+
+/* EMPTY STATE */
+.empty-state { text-align: center; padding: 60px 20px; color: var(--muted); }
+.empty-state-icon { font-size: 48px; margin-bottom: 16px; opacity: 0.4; }
+.empty-state-text { font-size: 14px; }
+
+/* SECTION DIVIDER */
+.section-title { font-family: var(--font-display); font-weight: 600; font-size: 15px; margin-bottom: 14px; display: flex; align-items: center; gap: 8px; }
+.section-title::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+/* TOOLTIP */
+[data-tip] { position: relative; cursor: help; }
+[data-tip]:hover::after { content: attr(data-tip); position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%); background: var(--bg4); border: 1px solid var(--border2); padding: 5px 10px; border-radius: 6px; font-size: 11px; white-space: nowrap; color: var(--text); pointer-events: none; z-index: 10; margin-bottom: 4px; }
+
+/* CALENDAR */
+.cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+.cal-header { text-align: center; font-size: 10px; font-family: var(--font-mono); color: var(--muted); padding: 4px 0; text-transform: uppercase; }
+.cal-day { aspect-ratio: 1; display: flex; align-items: center; justify-content: center; font-size: 11px; border-radius: 6px; cursor: default; transition: all 0.1s; font-family: var(--font-mono); }
+.cal-day.today { border: 1px solid var(--border2); color: var(--text); }
+.cal-day.win { background: var(--green-dim); color: var(--green); }
+.cal-day.loss { background: var(--red-dim); color: var(--red); }
+.cal-day.neutral { background: var(--bg3); color: var(--muted); }
+.cal-day.empty { opacity: 0; pointer-events: none; }
+
+/* SCROLLABLE TABLE */
+.table-scroll { overflow-y: visible; }
+
+/* METHOD SCORE */
+.score-ring { display: inline-block; font-family: var(--font-mono); font-weight: 500; font-size: 18px; }
+
+/* ANIMATED NUMBERS */
+.animated-num { transition: all 0.4s; }
+
+/* STREAK */
+.streak-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+
+/* INPUT GROUP */
+.input-group { display: flex; }
+.input-group input { border-radius: 8px 0 0 8px; border-right: none; }
+.input-group .input-addon { background: var(--bg3); border: 1px solid var(--border2); border-radius: 0 8px 8px 0; padding: 0 12px; display: flex; align-items: center; color: var(--muted); font-size: 13px; white-space: nowrap; }
+
+/* ODDS TYPE TOGGLE */
+.odds-toggle { display: flex; gap: 4px; }
+.odds-btn { padding: 5px 10px; border-radius: 6px; font-size: 11px; font-family: var(--font-mono); cursor: pointer; background: var(--bg3); border: 1px solid var(--border); color: var(--muted); transition: all 0.15s; }
+.odds-btn.active { background: var(--green-dim); border-color: var(--green); color: var(--green); }
+
+/* SPARKLINE */
+.sparkline { display: inline-flex; align-items: flex-end; gap: 2px; height: 24px; }
+.spark-bar { width: 4px; border-radius: 2px; }
+
+/* FILTER BAR */
+.filter-bar { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; align-items: center; }
+.filter-chip { padding: 5px 12px; border-radius: 20px; font-size: 12px; cursor: pointer; background: var(--bg3); border: 1px solid var(--border); color: var(--muted); transition: all 0.15s; font-family: var(--font-mono); }
+.filter-chip.active { background: var(--green-dim); border-color: var(--green); color: var(--green); }
+
+/* RANKING */
+.rank-num { font-family: var(--font-mono); font-size: 12px; color: var(--muted); width: 24px; }
+.rank-bar { flex: 1; }
+
+/* RESPONSIVE FIX */
+@media (max-width: 1100px) {
+  .metrics-grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+/* PULSE ANIMATION */
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+.live-dot { width: 8px; height: 8px; background: var(--green); border-radius: 50%; animation: pulse 1.5s ease-in-out infinite; box-shadow: 0 0 6px var(--green); }
+
+/* VALUE HIGHLIGHT */
+.value-positive { color: var(--green); font-family: var(--font-mono); }
+.value-negative { color: var(--red); font-family: var(--font-mono); }
+.value-neutral { color: var(--text); font-family: var(--font-mono); }
+
+/* ROW ACTIONS */
+.row-actions { display: flex; gap: 4px; opacity: 0; transition: opacity 0.15s; }
+tr:hover .row-actions { opacity: 1; }
+
+/* CHECKLIST */
+.checklist { display: flex; flex-direction: column; gap: 8px; }
+.check-item { display: flex; align-items: center; gap: 10px; font-size: 13px; }
+.check-item input[type="checkbox"] { width: 16px; height: 16px; accent-color: var(--green); cursor: pointer; }
+.check-item.checked label { text-decoration: line-through; color: var(--muted); }
+
+/* DIVIDER */
+.divider { height: 1px; background: var(--border); margin: 20px 0; }
+
+/* AVATAR */
+.avatar { width: 32px; height: 32px; border-radius: 8px; background: var(--green-dim); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 13px; color: var(--green); font-family: var(--font-display); flex-shrink: 0; }
+
+/* ALERT CARD */
+.alert-card { border-radius: 10px; padding: 14px 16px; display: flex; align-items: flex-start; gap: 12px; margin-bottom: 12px; }
+.alert-success { background: var(--green-dim); border: 1px solid rgba(0,230,118,0.2); }
+.alert-warning { background: var(--amber-dim); border: 1px solid rgba(255,179,0,0.2); }
+.alert-info { background: var(--blue-dim); border: 1px solid rgba(79,195,247,0.2); }
+.alert-icon { font-size: 16px; margin-top: 1px; }
+
+/* KANBAN STYLE */
+.method-status { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+
+/* LOGIN SCREEN */
+#login-screen { position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;z-index:9999;flex-direction:column; }
+.login-box { background:var(--bg2);border:1px solid var(--border2);border-radius:20px;padding:40px 44px;width:100%;max-width:420px; }
+.login-logo { font-family:var(--font-display);font-weight:800;font-size:26px;letter-spacing:-0.5px;color:var(--text);display:flex;align-items:center;gap:10px;margin-bottom:8px; }
+.login-logo-dot { width:10px;height:10px;background:var(--green);border-radius:50%;box-shadow:0 0 10px var(--green); }
+.login-sub { color:var(--muted);font-size:13px;margin-bottom:32px; }
+.login-tabs { display:flex;gap:2px;background:var(--bg3);padding:4px;border-radius:10px;margin-bottom:28px; }
+.login-tab { flex:1;padding:8px;border-radius:7px;font-size:13px;font-weight:500;cursor:pointer;transition:all 0.15s;color:var(--muted);border:none;background:none;text-align:center; }
+.login-tab.active { background:var(--bg2);color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,0.3); }
+.login-form { display:flex;flex-direction:column;gap:14px; }
+.login-form input { padding:12px 14px;font-size:14px; }
+.login-btn { background:var(--green);color:#000;border:none;border-radius:8px;padding:13px;font-family:var(--font-main);font-weight:700;font-size:14px;cursor:pointer;transition:all 0.15s;margin-top:6px; }
+.login-btn:hover { background:#33ff8e;box-shadow:0 4px 20px var(--green-glow); }
+.login-btn:disabled { opacity:0.5;cursor:not-allowed; }
+.login-error { color:var(--red);font-size:12px;text-align:center;background:var(--red-dim);border-radius:8px;padding:10px;display:none;margin-top:4px; }
+.cloud-badge { display:flex;align-items:center;justify-content:center;gap:6px;font-size:11px;color:var(--muted);margin-top:20px; }
+#sync-indicator { display:flex;align-items:center;gap:6px;font-size:11px;font-family:var(--font-mono);color:var(--muted);padding:4px 10px;background:var(--bg3);border-radius:6px;border:1px solid var(--border); }
+#sync-dot { width:6px;height:6px;border-radius:50%;background:var(--green);transition:background 0.3s; }
+#sync-dot.syncing { background:var(--amber);animation:pulse 1s ease-in-out infinite; }
+#sync-dot.error { background:var(--red); }
+.user-badge { display:flex;align-items:center;gap:8px;background:var(--bg3);border:1px solid var(--border2);border-radius:8px;padding:5px 12px;cursor:pointer;transition:border-color 0.15s;position:relative; }
+.user-badge:hover .user-menu { display:block; }
+.user-menu { display:none;position:absolute;top:calc(100% + 6px);right:0;background:var(--bg2);border:1px solid var(--border2);border-radius:10px;padding:6px;min-width:160px;z-index:200; }
+.user-menu-item { padding:8px 12px;border-radius:6px;font-size:13px;cursor:pointer;color:var(--text);transition:background 0.1s; }
+.user-menu-item:hover { background:var(--bg3); }
+.user-menu-item.danger { color:var(--red); }
+.user-avatar { width:24px;height:24px;border-radius:6px;background:var(--green-dim);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--green);font-family:var(--font-display); }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════ LOGIN SCREEN ═══════════════════════ -->
+<div id="login-screen">
+  <div class="login-box">
+    <div class="login-logo"><div class="login-logo-dot"></div>TradeEdge <span style="color:var(--green)">Pro</span></div>
+    <div class="login-sub">Plataforma de gestão de apostas esportivas</div>
+    <div class="login-tabs">
+      <button class="login-tab active" id="tab-login" onclick="switchLoginTab('login')">Entrar</button>
+      <button class="login-tab" id="tab-register" onclick="switchLoginTab('register')">Criar conta</button>
+    </div>
+    <div class="login-form">
+      <div id="register-name-field" style="display:none;">
+        <label style="font-size:11px;font-family:var(--font-mono);text-transform:uppercase;letter-spacing:.07em;color:var(--muted);display:block;margin-bottom:6px;">Nome</label>
+        <input type="text" id="login-name" placeholder="Seu nome">
+      </div>
+      <div>
+        <label style="font-size:11px;font-family:var(--font-mono);text-transform:uppercase;letter-spacing:.07em;color:var(--muted);display:block;margin-bottom:6px;">E-mail</label>
+        <input type="email" id="login-email" placeholder="seu@email.com" onkeydown="if(event.key==='Enter')doAuth()">
+      </div>
+      <div>
+        <label style="font-size:11px;font-family:var(--font-mono);text-transform:uppercase;letter-spacing:.07em;color:var(--muted);display:block;margin-bottom:6px;">Senha</label>
+        <input type="password" id="login-password" placeholder="••••••••" onkeydown="if(event.key==='Enter')doAuth()">
+      </div>
+      <div id="login-error" class="login-error"></div>
+      <button class="login-btn" id="login-btn" onclick="doAuth()">Entrar</button>
+      <div id="forgot-link" style="text-align:center;margin-top:4px;">
+        <span style="font-size:12px;color:var(--muted);cursor:pointer;text-decoration:underline;" onclick="doForgotPassword()">Esqueci minha senha</span>
+      </div>
+    </div>
+    <div class="cloud-badge">
+      <div style="width:6px;height:6px;background:var(--green);border-radius:50%;box-shadow:0 0 4px var(--green);"></div>
+      Dados salvos na nuvem · Acesse de qualquer dispositivo
+    </div>
+  </div>
+</div>
+
+<div class="app" id="main-app" style="display:none;">
+
+<!-- TOPBAR -->
+<header class="topbar">
+  <div class="logo">
+    <div class="logo-dot"></div>
+    TradeEdge <span style="color:var(--green)">Pro</span>
+  </div>
+  <div style="width:1px;height:24px;background:var(--border);margin:0 8px;"></div>
+  <div style="display:flex;align-items:center;gap:6px;">
+    <div class="live-dot"></div>
+    <span style="font-size:11px;color:var(--muted);font-family:var(--font-mono)">Ao Vivo</span>
+  </div>
+  <div class="topbar-right">
+    <div id="sync-indicator" title="Status da sincronização">
+      <div id="sync-dot"></div>
+      <span id="sync-text">Sincronizado</span>
+    </div>
+    <div class="banca-badge">
+      <span class="banca-label">Banca Total</span>
+      <span class="banca-value" id="topbar-banca">R$ 0,00</span>
+    </div>
+    <button class="btn-add" onclick="openModal('modal-aposta')">
+      <span>＋</span> Nova Aposta
+    </button>
+    <div class="user-badge" tabindex="0">
+      <div class="user-avatar" id="user-avatar">?</div>
+      <span style="font-size:12px;color:var(--muted);font-family:var(--font-mono);" id="user-email-short">—</span>
+      <div class="user-menu">
+        <div class="user-menu-item" onclick="forcSync()">↻ Sincronizar agora</div>
+        <div class="user-menu-item" onclick="showPage('config',null)">⊙ Configurações</div>
+        <div style="height:1px;background:var(--border);margin:4px 0;"></div>
+        <div class="user-menu-item danger" onclick="doLogout()">Sair da conta</div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- SIDEBAR -->
+<nav class="sidebar">
+  <div class="nav-section">
+    <div class="nav-item active" onclick="showPage('dashboard',this)">
+      <span class="nav-icon">◈</span> Dashboard
+    </div>
+    <div class="nav-item" onclick="showPage('apostas',this)">
+      <span class="nav-icon">⬡</span> Operações
+      <span class="nav-badge" id="badge-apostas">0</span>
+    </div>
+    <div class="nav-item" onclick="showPage('metodos',this)">
+      <span class="nav-icon">◎</span> Métodos
+    </div>
+    <div class="nav-item" onclick="showPage('analise',this)">
+      <span class="nav-icon">◐</span> Análise
+    </div>
+    <div class="nav-item" onclick="showPage('calendario',this)">
+      <span class="nav-icon">⬕</span> Calendário
+    </div>
+  </div>
+  <div class="nav-section">
+    <div class="nav-label">Ferramentas</div>
+    <div class="nav-item" onclick="showPage('calculadora',this)">
+      <span class="nav-icon">⊞</span> Calculadora
+    </div>
+    <div class="nav-item" onclick="showPage('gestao',this)">
+      <span class="nav-icon">◉</span> Gestão Banca
+    </div>
+    <div class="nav-item" onclick="showPage('diario',this)">
+      <span class="nav-icon">◌</span> Diário
+    </div>
+  </div>
+  <div class="nav-section">
+    <div class="nav-label">Configurações</div>
+    <div class="nav-item" onclick="showPage('config',this)">
+      <span class="nav-icon">⊙</span> Configurações
+    </div>
+  </div>
+</nav>
+
+<!-- MAIN CONTENT -->
+<main class="main">
+<div class="content">
+
+<!-- ═══════════════════════════════════ DASHBOARD ═══════════════════════════════════ -->
+<div id="page-dashboard" class="page active">
+  <div class="page-header">
+    <div class="page-title">Dashboard</div>
+    <div class="page-sub" id="dash-date">Carregando...</div>
+  </div>
+
+  <!-- METRICS -->
+  <div class="metrics-grid">
+    <div class="metric-card green">
+      <div class="metric-label">Lucro / Prejuízo</div>
+      <div class="metric-value green" id="m-pnl">R$ 0,00</div>
+      <div class="metric-sub"><span id="m-pnl-pct" class="up">0%</span> ROI total</div>
+    </div>
+    <div class="metric-card blue">
+      <div class="metric-label">Win Rate</div>
+      <div class="metric-value blue" id="m-wr">0%</div>
+      <div class="metric-sub"><span id="m-wr-n">0</span> apostas totais</div>
+    </div>
+    <div class="metric-card amber">
+      <div class="metric-label">Yield Médio</div>
+      <div class="metric-value amber" id="m-yield">0%</div>
+      <div class="metric-sub">por operação</div>
+    </div>
+    <div class="metric-card red">
+      <div class="metric-label">Drawdown Máx.</div>
+      <div class="metric-value red" id="m-dd">0%</div>
+      <div class="metric-sub">do pico histórico</div>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <!-- Equity Curve -->
+    <div class="card col-span-2">
+      <div class="card-header">
+        <span class="card-title">Curva de Capital</span>
+        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+          <div class="odds-toggle" id="equity-range">
+            <button class="odds-btn active" onclick="setEquityRange('all',this)">Tudo</button>
+            <button class="odds-btn" onclick="setEquityRange('30',this)">30d</button>
+            <button class="odds-btn" onclick="setEquityRange('7',this)">7d</button>
+          </div>
+          <div style="width:1px;height:18px;background:var(--border2);"></div>
+          <div id="equity-method-filters" style="display:flex;gap:4px;flex-wrap:wrap;"></div>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="chart-container" style="height:240px;">
+          <canvas id="equityChart"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <!-- Últimas apostas -->
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">Últimas Operações</span>
+        <button class="btn btn-sm btn-secondary" onclick="showPage('apostas',null)">Ver todas</button>
+      </div>
+      <div class="card-body" style="padding:0;">
+        <div id="recent-bets">
+          <div class="empty-state" style="padding:30px;">
+            <div class="empty-state-icon">⬡</div>
+            <div class="empty-state-text">Nenhuma aposta registrada</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Stats rápidas -->
+    <div class="card">
+      <div class="card-header"><span class="card-title">Estatísticas Rápidas</span></div>
+      <div class="card-body">
+        <div style="display:flex;flex-direction:column;gap:14px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span style="color:var(--muted);font-size:13px;">Apostas Abertas</span>
+            <span class="value-neutral" id="s-abertas">0</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span style="color:var(--muted);font-size:13px;">Apostas Ganhas</span>
+            <span class="value-positive" id="s-ganhas">0</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span style="color:var(--muted);font-size:13px;">Apostas Perdidas</span>
+            <span class="value-negative" id="s-perdidas">0</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span style="color:var(--muted);font-size:13px;">Volume Apostado</span>
+            <span class="value-neutral" id="s-volume">R$ 0,00</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span style="color:var(--muted);font-size:13px;">Odd Média</span>
+            <span class="value-neutral" id="s-odd-media">—</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span style="color:var(--muted);font-size:13px;">Melhor Sequência</span>
+            <span class="value-positive" id="s-streak">0 greens</span>
+          </div>
+          <div class="divider" style="margin:4px 0;"></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span style="color:var(--muted);font-size:13px;">Esperança Matemática</span>
+            <span id="s-ev" class="value-positive">—</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid-3">
+    <!-- Por Esporte -->
+    <div class="card">
+      <div class="card-header"><span class="card-title">Por Esporte</span></div>
+      <div class="card-body">
+        <div class="chart-container" style="height:160px;">
+          <canvas id="sportChart"></canvas>
+        </div>
+      </div>
+    </div>
+    <!-- Por Mercado -->
+    <div class="card">
+      <div class="card-header"><span class="card-title">Por Mercado</span></div>
+      <div class="card-body">
+        <div class="chart-container" style="height:160px;">
+          <canvas id="marketChart"></canvas>
+        </div>
+      </div>
+    </div>
+    <!-- Distribuição ODD -->
+    <div class="card">
+      <div class="card-header"><span class="card-title">Distribuição de Odds</span></div>
+      <div class="card-body">
+        <div class="chart-container" style="height:160px;">
+          <canvas id="oddChart"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════ OPERAÇÕES ═══════════════════════════════════ -->
+<div id="page-apostas" class="page">
+  <div class="page-header" style="display:flex;align-items:center;justify-content:space-between;">
+    <div>
+      <div class="page-title">Operações</div>
+      <div class="page-sub">Histórico completo de apostas</div>
+    </div>
+    <button class="btn btn-primary" onclick="openModal('modal-aposta')">＋ Nova Aposta</button>
+  </div>
+
+  <div class="filter-bar">
+    <span style="color:var(--muted);font-size:12px;font-family:var(--font-mono);">STATUS:</span>
+    <div class="filter-chip active" onclick="filterBets('all',this)">Todas</div>
+    <div class="filter-chip" onclick="filterBets('aberta',this)">Abertas</div>
+    <div class="filter-chip" onclick="filterBets('green',this)">Green ✓</div>
+    <div class="filter-chip" onclick="filterBets('red',this)">Red ✗</div>
+    <div class="filter-chip" onclick="filterBets('cashout',this)">Cashout</div>
+    <div class="filter-chip" onclick="filterBets('void',this)">Reembolso</div>
+    <input type="text" id="search-bets" placeholder="Pesquisar..." style="padding:5px 12px;font-size:12px;width:180px;margin-left:auto;" oninput="renderBets()">
+  </div>
+  <div class="filter-bar" id="method-filter-bar" style="margin-top:-8px;">
+    <span style="color:var(--muted);font-size:12px;font-family:var(--font-mono);">MÉTODO:</span>
+    <div class="filter-chip active" id="mf-all" onclick="filterMethod('',this)">Todos</div>
+  </div>
+
+  <div class="card">
+    <!-- Counter bar -->
+    <div id="bets-counter" style="display:flex;gap:0;border-bottom:1px solid var(--border);"></div>
+    <div class="card-body" style="padding:0;">
+      <div class="table-wrap table-scroll">
+        <table id="bets-table">
+          <thead>
+            <tr>
+              <th>Data</th>
+              <th>Evento</th>
+              <th>Mercado</th>
+              <th>Esporte</th>
+              <th>Odd</th>
+              <th>Stake</th>
+              <th>Método</th>
+              <th>Resultado</th>
+              <th>P&L</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="bets-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════ MÉTODOS ═══════════════════════════════════ -->
+<div id="page-metodos" class="page">
+  <div class="page-header" style="display:flex;align-items:center;justify-content:space-between;">
+    <div>
+      <div class="page-title">Validação de Métodos</div>
+      <div class="page-sub">Acompanhe o desempenho de cada estratégia</div>
+    </div>
+    <button class="btn btn-primary" onclick="openModal('modal-metodo')">＋ Novo Método</button>
+  </div>
+
+  <div id="methods-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px;">
+    <div class="empty-state" style="grid-column:1/-1;">
+      <div class="empty-state-icon">◎</div>
+      <div class="empty-state-text">Nenhum método cadastrado</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════ ANÁLISE ═══════════════════════════════════ -->
+<div id="page-analise" class="page">
+  <div class="page-header">
+    <div class="page-title">Análise Avançada</div>
+    <div class="page-sub">Insights profundos sobre sua performance</div>
+  </div>
+
+  <div class="tabs" style="margin-bottom:24px;">
+    <button class="tab active" onclick="switchAnalyseTab('performance',this)">Performance</button>
+    <button class="tab" onclick="switchAnalyseTab('risco',this)">Risco</button>
+    <button class="tab" onclick="switchAnalyseTab('clv',this)">CLV / Valor</button>
+  </div>
+
+  <div id="tab-performance" class="tab-content active">
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-header"><span class="card-title">P&L por Mês</span></div>
+        <div class="card-body"><div class="chart-container" style="height:200px;"><canvas id="monthlyChart"></canvas></div></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><span class="card-title">Win Rate por Esporte</span></div>
+        <div class="card-body"><div class="chart-container" style="height:200px;"><canvas id="wrSportChart"></canvas></div></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header"><span class="card-title">Performance por Dia da Semana</span></div>
+      <div class="card-body"><div class="chart-container" style="height:180px;"><canvas id="weekdayChart"></canvas></div></div>
+    </div>
+  </div>
+
+  <div id="tab-risco" class="tab-content">
+    <div class="metrics-grid">
+      <div class="metric-card red">
+        <div class="metric-label">Drawdown Atual</div>
+        <div class="metric-value red" id="a-dd-atual">0%</div>
+        <div class="metric-sub">do pico</div>
+      </div>
+      <div class="metric-card amber">
+        <div class="metric-label">Série Red Máx.</div>
+        <div class="metric-value amber" id="a-max-loss">0</div>
+        <div class="metric-sub">consecutivas</div>
+      </div>
+      <div class="metric-card green">
+        <div class="metric-label">Série Green Máx.</div>
+        <div class="metric-value green" id="a-max-win">0</div>
+        <div class="metric-sub">consecutivas</div>
+      </div>
+      <div class="metric-card blue">
+        <div class="metric-label">Sharpe Ratio</div>
+        <div class="metric-value blue" id="a-sharpe">—</div>
+        <div class="metric-sub">risco ajustado</div>
+      </div>
+    </div>
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-header"><span class="card-title">Distribuição de Resultados</span></div>
+        <div class="card-body"><div class="chart-container" style="height:200px;"><canvas id="distChart"></canvas></div></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><span class="card-title">Análise de Risco</span></div>
+        <div class="card-body" id="risk-details">
+          <div style="display:flex;flex-direction:column;gap:16px;" id="risk-list"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="tab-clv" class="tab-content">
+    <div class="alert-card alert-info">
+      <span class="alert-icon">ℹ</span>
+      <div>
+        <strong>CLV (Closing Line Value)</strong><br>
+        <span style="color:var(--muted);font-size:12px;">Compara a odd que você apostou com a odd de fechamento. CLV positivo indica vantagem real sobre o mercado.</span>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header"><span class="card-title">Histórico CLV por Operação</span></div>
+      <div class="card-body" style="padding:0;">
+        <div class="table-wrap"><table>
+          <thead><tr><th>Data</th><th>Evento</th><th>Odd Apostada</th><th>Odd Fechamento</th><th>CLV %</th><th>P&L</th></tr></thead>
+          <tbody id="clv-table"></tbody>
+        </table></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════ CALENDÁRIO ═══════════════════════════════════ -->
+<div id="page-calendario" class="page">
+  <div class="page-header">
+    <div class="page-title">Calendário de Resultados</div>
+    <div class="page-sub">Visualize seu desempenho dia a dia</div>
+  </div>
+  <div class="card">
+    <div class="card-header">
+      <div style="display:flex;align-items:center;gap:16px;">
+        <button class="btn-icon" onclick="changeMonth(-1)">‹</button>
+        <span class="card-title" id="cal-month-title">Mês</span>
+        <button class="btn-icon" onclick="changeMonth(1)">›</button>
+      </div>
+      <div style="display:flex;gap:12px;font-size:11px;font-family:var(--font-mono);">
+        <span><span style="display:inline-block;width:8px;height:8px;border-radius:2px;background:var(--green-dim);margin-right:4px;"></span>Green</span>
+        <span><span style="display:inline-block;width:8px;height:8px;border-radius:2px;background:var(--red-dim);margin-right:4px;"></span>Red</span>
+        <span><span style="display:inline-block;width:8px;height:8px;border-radius:2px;background:var(--bg3);margin-right:4px;"></span>Neutro</span>
+      </div>
+    </div>
+    <div class="card-body">
+      <!-- Method filter -->
+      <div id="cal-method-bar" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px;align-items:center;">
+        <span style="font-size:11px;font-family:var(--font-mono);color:var(--muted);text-transform:uppercase;letter-spacing:.07em;">Método:</span>
+        <div class="filter-chip active" onclick="setCalMethod('',this)">Todos</div>
+      </div>
+      <!-- Monthly stats summary -->
+      <div id="cal-month-stats" style="display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:18px;"></div>
+      <div class="cal-grid" id="cal-header-row">
+        <div class="cal-header">DOM</div><div class="cal-header">SEG</div><div class="cal-header">TER</div>
+        <div class="cal-header">QUA</div><div class="cal-header">QUI</div><div class="cal-header">SEX</div><div class="cal-header">SÁB</div>
+      </div>
+      <div class="cal-grid" id="calendar-grid" style="margin-top:8px;gap:6px;"></div>
+      <div id="cal-day-detail" style="margin-top:20px;"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════ CALCULADORA ═══════════════════════════════════ -->
+<div id="page-calculadora" class="page">
+  <div class="page-header">
+    <div class="page-title">Calculadora de Trading</div>
+    <div class="page-sub">Ferramentas essenciais para o trader</div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" onclick="switchCalcTab('stake',this)">Stake / Gestão</button>
+    <button class="tab" onclick="switchCalcTab('surebet',this)">Surebet</button>
+    <button class="tab" onclick="switchCalcTab('lay',this)">Lay / Saída</button>
+    <button class="tab" onclick="switchCalcTab('dutching',this)">Dutching</button>
+  </div>
+
+  <div id="calc-stake" class="tab-content active">
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-header"><span class="card-title">Kelly Criterion</span></div>
+        <div class="card-body">
+          <div class="form-row cols-2">
+            <div class="form-group">
+              <label>Banca Atual (R$)</label>
+              <input type="number" id="k-banca" placeholder="1000" oninput="calcKelly()">
+            </div>
+            <div class="form-group">
+              <label>Odd</label>
+              <input type="number" id="k-odd" placeholder="2.00" step="0.01" oninput="calcKelly()">
+            </div>
+          </div>
+          <div class="form-row cols-2">
+            <div class="form-group">
+              <label>Probabilidade Estimada (%)</label>
+              <input type="number" id="k-prob" placeholder="55" oninput="calcKelly()">
+            </div>
+            <div class="form-group">
+              <label>Fração Kelly</label>
+              <select id="k-frac" onchange="calcKelly()">
+                <option value="1">Kelly Completo</option>
+                <option value="0.5" selected>Meio Kelly</option>
+                <option value="0.25">Quarto Kelly</option>
+              </select>
+            </div>
+          </div>
+          <div class="divider"></div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
+            <div style="background:var(--bg3);border-radius:10px;padding:14px;text-align:center;">
+              <div style="font-size:11px;color:var(--muted);font-family:var(--font-mono);margin-bottom:8px;">STAKE RECOMENDADO</div>
+              <div style="font-family:var(--font-display);font-size:24px;font-weight:700;color:var(--green);" id="k-stake-r">R$ 0,00</div>
+            </div>
+            <div style="background:var(--bg3);border-radius:10px;padding:14px;text-align:center;">
+              <div style="font-size:11px;color:var(--muted);font-family:var(--font-mono);margin-bottom:8px;">% DA BANCA</div>
+              <div style="font-family:var(--font-display);font-size:24px;font-weight:700;color:var(--amber);" id="k-pct-r">0%</div>
+            </div>
+          </div>
+          <div id="k-ev-box" style="margin-top:12px;background:var(--bg3);border-radius:10px;padding:12px;text-align:center;font-size:13px;color:var(--muted);">
+            Preencha os campos para calcular
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header"><span class="card-title">Stake Fixo / % Banca</span></div>
+        <div class="card-body">
+          <div class="form-row">
+            <div class="form-group">
+              <label>Banca (R$)</label>
+              <input type="number" id="sf-banca" placeholder="1000" oninput="calcStakeFixed()">
+            </div>
+          </div>
+          <div class="form-row cols-2">
+            <div class="form-group">
+              <label>% por operação</label>
+              <input type="number" id="sf-pct" placeholder="2" step="0.1" oninput="calcStakeFixed()">
+            </div>
+            <div class="form-group">
+              <label>Odd</label>
+              <input type="number" id="sf-odd" placeholder="2.00" step="0.01" oninput="calcStakeFixed()">
+            </div>
+          </div>
+          <div class="divider"></div>
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;"><span style="color:var(--muted);">Stake</span><span class="value-positive" id="sf-stake">R$ 0,00</span></div>
+            <div style="display:flex;justify-content:space-between;align-items:center;"><span style="color:var(--muted);">Retorno potencial</span><span class="value-neutral" id="sf-return">R$ 0,00</span></div>
+            <div style="display:flex;justify-content:space-between;align-items:center;"><span style="color:var(--muted);">Lucro potencial</span><span class="value-positive" id="sf-profit">R$ 0,00</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="calc-surebet" class="tab-content">
+    <div class="card">
+      <div class="card-header"><span class="card-title">Calculadora Surebet (2-Way)</span></div>
+      <div class="card-body">
+        <div class="form-row cols-3">
+          <div class="form-group">
+            <label>Investimento Total (R$)</label>
+            <input type="number" id="sb-total" placeholder="500" oninput="calcSurebet()">
+          </div>
+          <div class="form-group">
+            <label>Odd Casa 1</label>
+            <input type="number" id="sb-odd1" placeholder="2.10" step="0.01" oninput="calcSurebet()">
+          </div>
+          <div class="form-group">
+            <label>Odd Casa 2</label>
+            <input type="number" id="sb-odd2" placeholder="2.05" step="0.01" oninput="calcSurebet()">
+          </div>
+        </div>
+        <div class="divider"></div>
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;" id="sb-result">
+          <div style="background:var(--bg3);padding:14px;border-radius:10px;text-align:center;">
+            <div style="font-size:10px;color:var(--muted);font-family:var(--font-mono);margin-bottom:6px;">MARGEM</div>
+            <div style="font-size:20px;font-weight:700;font-family:var(--font-display);" id="sb-margin">—</div>
+          </div>
+          <div style="background:var(--bg3);padding:14px;border-radius:10px;text-align:center;">
+            <div style="font-size:10px;color:var(--muted);font-family:var(--font-mono);margin-bottom:6px;">STAKE CASA 1</div>
+            <div style="font-size:20px;font-weight:700;color:var(--blue);font-family:var(--font-display);" id="sb-s1">—</div>
+          </div>
+          <div style="background:var(--bg3);padding:14px;border-radius:10px;text-align:center;">
+            <div style="font-size:10px;color:var(--muted);font-family:var(--font-mono);margin-bottom:6px;">STAKE CASA 2</div>
+            <div style="font-size:20px;font-weight:700;color:var(--purple);font-family:var(--font-display);" id="sb-s2">—</div>
+          </div>
+          <div style="background:var(--bg3);padding:14px;border-radius:10px;text-align:center;">
+            <div style="font-size:10px;color:var(--muted);font-family:var(--font-mono);margin-bottom:6px;">LUCRO GARANTIDO</div>
+            <div style="font-size:20px;font-weight:700;color:var(--green);font-family:var(--font-display);" id="sb-profit">—</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="calc-lay" class="tab-content">
+    <div class="card">
+      <div class="card-header"><span class="card-title">Trading / Saída (Back & Lay)</span></div>
+      <div class="card-body">
+        <div class="form-row cols-2">
+          <div class="form-group">
+            <label>Odd de Entrada (Back)</label>
+            <input type="number" id="bl-back" placeholder="2.00" step="0.01" oninput="calcLay()">
+          </div>
+          <div class="form-group">
+            <label>Stake Back (R$)</label>
+            <input type="number" id="bl-stake" placeholder="100" oninput="calcLay()">
+          </div>
+        </div>
+        <div class="form-row cols-2">
+          <div class="form-group">
+            <label>Odd de Saída (Lay)</label>
+            <input type="number" id="bl-lay" placeholder="1.80" step="0.01" oninput="calcLay()">
+          </div>
+          <div class="form-group">
+            <label>Comissão Lay (%)</label>
+            <input type="number" id="bl-com" placeholder="5" step="0.1" oninput="calcLay()" value="5">
+          </div>
+        </div>
+        <div class="divider"></div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;">
+          <div style="background:var(--bg3);padding:14px;border-radius:10px;text-align:center;">
+            <div style="font-size:10px;color:var(--muted);font-family:var(--font-mono);margin-bottom:6px;">STAKE LAY</div>
+            <div style="font-size:18px;font-weight:700;color:var(--amber);font-family:var(--font-display);" id="bl-laystake">—</div>
+          </div>
+          <div style="background:var(--bg3);padding:14px;border-radius:10px;text-align:center;">
+            <div style="font-size:10px;color:var(--muted);font-family:var(--font-mono);margin-bottom:6px;">LUCRO SE BACK</div>
+            <div style="font-size:18px;font-weight:700;font-family:var(--font-display);" id="bl-profit-back">—</div>
+          </div>
+          <div style="background:var(--bg3);padding:14px;border-radius:10px;text-align:center;">
+            <div style="font-size:10px;color:var(--muted);font-family:var(--font-mono);margin-bottom:6px;">LUCRO SE LAY</div>
+            <div style="font-size:18px;font-weight:700;font-family:var(--font-display);" id="bl-profit-lay">—</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="calc-dutching" class="tab-content">
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">Dutching (múltiplas seleções)</span>
+        <button class="btn btn-sm btn-secondary" onclick="addDutchRow()">+ Seleção</button>
+      </div>
+      <div class="card-body">
+        <div class="form-row">
+          <div class="form-group" style="max-width:200px;">
+            <label>Total a Apostar (R$)</label>
+            <input type="number" id="dutch-total" placeholder="200" oninput="calcDutch()">
+          </div>
+        </div>
+        <div id="dutch-rows" style="display:flex;flex-direction:column;gap:8px;margin-bottom:16px;"></div>
+        <div class="divider"></div>
+        <div id="dutch-result" style="display:flex;flex-direction:column;gap:10px;"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════ GESTÃO DE BANCA ═══════════════════════════════════ -->
+<div id="page-gestao" class="page">
+  <div class="page-header">
+    <div class="page-title">Gestão de Banca</div>
+    <div class="page-sub">Depósitos, saques e histórico financeiro</div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-header"><span class="card-title">Banca por Casa de Apostas</span></div>
+      <div class="card-body">
+        <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:20px;" id="banca-casas"></div>
+        <button class="btn btn-secondary btn-sm" onclick="openModal('modal-banca')">+ Adicionar movimento</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header"><span class="card-title">Resumo Financeiro</span></div>
+      <div class="card-body">
+        <div style="display:flex;flex-direction:column;gap:14px;">
+          <div style="display:flex;justify-content:space-between;"><span style="color:var(--muted);">Total Depositado</span><span class="value-neutral" id="g-depositos">R$ 0,00</span></div>
+          <div style="display:flex;justify-content:space-between;"><span style="color:var(--muted);">Total Sacado</span><span class="value-neutral" id="g-saques">R$ 0,00</span></div>
+          <div style="display:flex;justify-content:space-between;"><span style="color:var(--muted);">Lucro Apostas</span><span id="g-lucro-apostas">R$ 0,00</span></div>
+          <div class="divider" style="margin:4px 0;"></div>
+          <div style="display:flex;justify-content:space-between;"><span style="color:var(--text);font-weight:600;">Saldo Total</span><span class="value-positive" id="g-saldo-total" style="font-size:18px;font-weight:700;font-family:var(--font-display);">R$ 0,00</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><span class="card-title">Histórico de Movimentações</span></div>
+    <div class="card-body" style="padding:0;">
+      <div class="table-wrap"><table>
+        <thead><tr><th>Data</th><th>Tipo</th><th>Casa</th><th>Valor</th><th>Descrição</th></tr></thead>
+        <tbody id="mov-tbody"></tbody>
+      </table></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════ DIÁRIO ═══════════════════════════════════ -->
+<div id="page-diario" class="page">
+  <div class="page-header">
+    <div class="page-title">Diário do Trader</div>
+    <div class="page-sub">Registre insights, análises e aprendizados</div>
+  </div>
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-header"><span class="card-title">Nova Entrada</span></div>
+      <div class="card-body">
+        <div class="form-row">
+          <div class="form-group">
+            <label>Título</label>
+            <input type="text" id="diary-title" placeholder="Ex: Análise pós-sessão de quinta-feira">
+          </div>
+        </div>
+        <div class="form-row cols-2">
+          <div class="form-group">
+            <label>Humor da Sessão</label>
+            <select id="diary-mood">
+              <option value="excelente">😊 Excelente</option>
+              <option value="bom" selected>🙂 Bom</option>
+              <option value="neutro">😐 Neutro</option>
+              <option value="ruim">😟 Ruim</option>
+              <option value="pessimo">😞 Péssimo</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Disciplina (0-10)</label>
+            <input type="number" id="diary-disc" min="0" max="10" placeholder="8">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Notas da Sessão</label>
+            <textarea id="diary-notes" placeholder="O que funcionou? O que precisa melhorar? Que padrões observou?"></textarea>
+          </div>
+        </div>
+        <div class="checklist" style="margin-bottom:16px;" id="checklist-pre">
+          <div style="font-size:11px;font-family:var(--font-mono);color:var(--muted);text-transform:uppercase;letter-spacing:.07em;margin-bottom:8px;">Checklist Pré-Sessão</div>
+          <div class="check-item"><input type="checkbox" id="c1"><label for="c1">Revisei as regras do meu método</label></div>
+          <div class="check-item"><input type="checkbox" id="c2"><label for="c2">Defini stake máximo do dia</label></div>
+          <div class="check-item"><input type="checkbox" id="c3"><label for="c3">Estou emocionalmente equilibrado</label></div>
+          <div class="check-item"><input type="checkbox" id="c4"><label for="c4">Analisei o mercado antes de apostar</label></div>
+          <div class="check-item"><input type="checkbox" id="c5"><label for="c5">Defini stop loss da sessão</label></div>
+        </div>
+        <button class="btn btn-primary" onclick="saveDiaryEntry()">Salvar Entrada</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header"><span class="card-title">Entradas Recentes</span></div>
+      <div class="card-body" style="padding:0;" id="diary-list">
+        <div class="empty-state" style="padding:30px;"><div class="empty-state-icon">◌</div><div>Nenhuma entrada ainda</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════ CONFIGURAÇÕES ═══════════════════════════════════ -->
+<div id="page-config" class="page">
+  <div class="page-header">
+    <div class="page-title">Configurações</div>
+    <div class="page-sub">Personalize sua plataforma</div>
+  </div>
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-header"><span class="card-title">Banca Inicial</span></div>
+      <div class="card-body">
+        <div class="form-row">
+          <div class="form-group">
+            <label>Banca Inicial (R$)</label>
+            <input type="number" id="cfg-banca-inicial" placeholder="1000">
+          </div>
+        </div>
+        <div class="form-row cols-2">
+          <div class="form-group">
+            <label>Stop Loss Diário (%)</label>
+            <input type="number" id="cfg-stop-loss" placeholder="5" value="5">
+          </div>
+          <div class="form-group">
+            <label>Meta Diária (%)</label>
+            <input type="number" id="cfg-meta" placeholder="3" value="3">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Stake Padrão (%)</label>
+            <input type="number" id="cfg-stake-padrao" placeholder="2" step="0.1" value="2">
+          </div>
+        </div>
+        <button class="btn btn-primary" onclick="saveConfig()">Salvar Configurações</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header"><span class="card-title">Dados</span></div>
+      <div class="card-body">
+        <div style="display:flex;flex-direction:column;gap:12px;">
+          <div>
+            <div style="font-size:13px;margin-bottom:8px;color:var(--text);">Exportar dados</div>
+            <div style="font-size:12px;color:var(--muted);margin-bottom:10px;">Baixe todas as suas apostas em formato JSON ou CSV</div>
+            <div style="display:flex;gap:8px;">
+              <button class="btn btn-secondary btn-sm" onclick="exportData('json')">Exportar JSON</button>
+              <button class="btn btn-secondary btn-sm" onclick="exportData('csv')">Exportar CSV</button>
+            </div>
+          </div>
+          <div class="divider"></div>
+          <div>
+            <div style="font-size:13px;margin-bottom:8px;color:var(--text);">Importar dados</div>
+            <input type="file" id="import-file" accept=".json" style="font-size:12px;" onchange="importData(this)">
+          </div>
+          <div class="divider"></div>
+          <div>
+            <div style="font-size:13px;margin-bottom:8px;color:var(--red);">Zona de Perigo</div>
+            <button class="btn btn-danger btn-sm" onclick="clearAllData()">Apagar todos os dados</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div><!-- /content -->
+</main>
+</div><!-- /app -->
+
+<!-- ═══════════════════════════════════ MODALS ═══════════════════════════════════ -->
+
+<!-- Modal: Nova Aposta -->
+<div class="modal-overlay" id="modal-aposta">
+  <div class="modal">
+    <div class="modal-title">
+      Nova Aposta
+      <button class="modal-close" onclick="closeModal('modal-aposta');resetBetForm()">✕</button>
+    </div>
+    <div class="form-row cols-2">
+      <div class="form-group">
+        <label>Data</label>
+        <input type="date" id="a-data">
+      </div>
+      <div class="form-group">
+        <label>Esporte</label>
+        <select id="a-esporte">
+          <option>Futebol</option><option>Basquete</option><option>Tênis</option>
+          <option>Futebol Americano</option><option>Hóquei</option><option>Beisebol</option>
+          <option>MMA / Boxe</option><option>Esports</option><option>Outro</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Evento</label>
+        <input type="text" id="a-evento" placeholder="Ex: Flamengo vs Palmeiras">
+      </div>
+    </div>
+    <div class="form-row cols-2">
+      <div class="form-group">
+        <label>Mercado</label>
+        <input type="text" id="a-mercado" placeholder="Ex: Resultado Final, Over 2.5, BTTS...">
+      </div>
+      <div class="form-group">
+        <label>Seleção</label>
+        <input type="text" id="a-selecao" placeholder="Ex: Casa, Empate, Ambas Marcam">
+      </div>
+    </div>
+    <div class="form-row cols-3">
+      <div class="form-group">
+        <label>Odd</label>
+        <input type="number" id="a-odd" placeholder="2.00" step="0.01">
+      </div>
+      <div class="form-group">
+        <label>Stake (R$)</label>
+        <input type="number" id="a-stake" placeholder="50">
+      </div>
+      <div class="form-group">
+        <label>Casa de Apostas</label>
+        <input type="text" id="a-casa" placeholder="Bet365, Betano...">
+      </div>
+    </div>
+    <div class="form-row cols-2">
+      <div class="form-group">
+        <label>Método / Estratégia</label>
+        <select id="a-metodo">
+          <option value="">Sem método</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Odd de Fechamento (CLV)</label>
+        <input type="number" id="a-clv" placeholder="Opcional" step="0.01">
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Resultado</label>
+        <select id="a-resultado">
+          <option value="aberta">Aberta (pendente)</option>
+          <option value="green">Green ✓</option>
+          <option value="red">Red ✗</option>
+          <option value="cashout">Cashout</option>
+          <option value="void">Reembolso</option>
+          <option value="halfwin">Meia Vitória</option>
+          <option value="halfloss">Meia Derrota</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row" id="cashout-row" style="display:none;">
+      <div class="form-group">
+        <label>Valor Cashout / Retorno Parcial (R$)</label>
+        <input type="number" id="a-cashout-val" placeholder="Valor recebido">
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Notas</label>
+        <textarea id="a-notas" placeholder="Análise, motivo da entrada, etc..."></textarea>
+      </div>
+    </div>
+    <div style="display:flex;gap:10px;justify-content:flex-end;">
+      <button class="btn btn-secondary" onclick="closeModal('modal-aposta')">Cancelar</button>
+      <button class="btn btn-primary" onclick="saveBet()">Salvar Aposta</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Novo Método -->
+<div class="modal-overlay" id="modal-metodo">
+  <div class="modal">
+    <div class="modal-title">
+      <span id="modal-metodo-title">Novo Método</span>
+      <button class="modal-close" onclick="closeModal('modal-metodo');editingMethodIdx=null;document.getElementById('modal-metodo-title').textContent='Novo Método';">✕</button>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Nome do Método</label>
+        <input type="text" id="m-nome" placeholder="Ex: Over 2.5 Liga dos Campeões">
+      </div>
+    </div>
+    <div class="form-row cols-2">
+      <div class="form-group">
+        <label>Esporte Alvo</label>
+        <select id="m-esporte">
+          <option>Futebol</option><option>Basquete</option><option>Tênis</option><option>Múltiplos</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Status</label>
+        <select id="m-status">
+          <option value="validando">Em validação</option>
+          <option value="ativo">Ativo</option>
+          <option value="pausado">Pausado</option>
+          <option value="arquivado">Arquivado</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row cols-2">
+      <div class="form-group">
+        <label>Win Rate Alvo (%)</label>
+        <input type="number" id="m-wr-alvo" placeholder="60">
+      </div>
+      <div class="form-group">
+        <label>Odd Média Alvo</label>
+        <input type="number" id="m-odd-alvo" placeholder="1.80" step="0.01">
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Descrição / Regras do Método</label>
+        <textarea id="m-desc" placeholder="Descreva as regras de entrada, filtros, condições necessárias..."></textarea>
+      </div>
+    </div>
+    <div style="display:flex;gap:10px;justify-content:flex-end;">
+      <button class="btn btn-secondary" onclick="closeModal('modal-metodo')">Cancelar</button>
+      <button class="btn btn-primary" onclick="saveMethod()">Criar Método</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Movimento de Banca -->
+<div class="modal-overlay" id="modal-banca">
+  <div class="modal">
+    <div class="modal-title">
+      Movimentação de Banca
+      <button class="modal-close" onclick="closeModal('modal-banca')">✕</button>
+    </div>
+    <div class="form-row cols-2">
+      <div class="form-group">
+        <label>Tipo</label>
+        <select id="b-tipo">
+          <option value="deposito">Depósito</option>
+          <option value="saque">Saque</option>
+          <option value="bonus">Bônus</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Casa de Apostas</label>
+        <input type="text" id="b-casa" placeholder="Bet365...">
+      </div>
+    </div>
+    <div class="form-row cols-2">
+      <div class="form-group">
+        <label>Valor (R$)</label>
+        <input type="number" id="b-valor" placeholder="200">
+      </div>
+      <div class="form-group">
+        <label>Data</label>
+        <input type="date" id="b-data">
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Descrição</label>
+        <input type="text" id="b-desc" placeholder="Notas opcionais">
+      </div>
+    </div>
+    <div style="display:flex;gap:10px;justify-content:flex-end;">
+      <button class="btn btn-secondary" onclick="closeModal('modal-banca')">Cancelar</button>
+      <button class="btn btn-primary" onclick="saveMovement()">Salvar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Notification -->
+<div class="notification" id="notification"></div>
+
+</div><!-- /main-app -->
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+// ═══════════════════════ STATE ═══════════════════════
+let state = {
+  bets: [],
+  methods: [],
+  movements: [],
+  diary: [],
+  config: { bancaInicial: 1000, stopLoss: 5, meta: 3, stakePadrao: 2 },
+  calMonth: new Date().getMonth(),
+  calYear: new Date().getFullYear(),
+};
+
+// Load from localStorage
+function loadState() {
+  try {
+    const saved = localStorage.getItem('tradeedge_data');
+    if (saved) Object.assign(state, JSON.parse(saved));
+  } catch(e){}
+}
+function saveState() {
+  try { localStorage.setItem('tradeedge_data', JSON.stringify(state)); } catch(e){}
+}
+
+// Returns a YYYY-MM-DD string offset by `days` from today, using LOCAL date (no UTC shift)
+function dateOffsetStr(days) {
+  const d = new Date();
+  d.setDate(d.getDate() + days);
+  const y = d.getFullYear();
+  const m = String(d.getMonth()+1).padStart(2,'0');
+  const dd = String(d.getDate()).padStart(2,'0');
+  return `${y}-${m}-${dd}`;
+}
+
+// ═══════════════════════ UTILS ═══════════════════════
+const fmt = v => 'R$ ' + parseFloat(v||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+const fmtPct = v => parseFloat(v||0).toFixed(1) + '%';
+const fmtOdd = v => parseFloat(v||0).toFixed(2);
+function colorVal(v) { return v > 0 ? 'var(--green)' : v < 0 ? 'var(--red)' : 'var(--muted)'; }
+function cloneObj(o) { return JSON.parse(JSON.stringify(o)); }
+
+function notify(msg, type='success') {
+  const n = document.getElementById('notification');
+  n.className = 'notification show ' + type;
+  n.innerHTML = (type==='success'?'✓ ':'✕ ') + msg;
+  setTimeout(() => n.classList.remove('show'), 3000);
+}
+
+function openModal(id) {
+  document.getElementById(id).classList.add('open');
+  // Set today's date
+  const today = new Date().toISOString().split('T')[0];
+  const dateEl = document.getElementById(id==='modal-aposta'?'a-data':'b-data');
+  if(dateEl && !dateEl.value) dateEl.value = today;
+  if(id==='modal-aposta') populateMethodSelect();
+  if(id==='modal-metodo' && editingMethodIdx===null) {
+    document.getElementById('modal-metodo-title').textContent = 'Novo Método';
+  }
+}
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+// Close on overlay click
+document.querySelectorAll('.modal-overlay').forEach(o => o.addEventListener('click', e => { if(e.target===o) o.classList.remove('open'); }));
+
+function showPage(id, el) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  if(el) el.classList.add('active');
+  if(id==='dashboard') renderDashboard();
+  if(id==='apostas') renderBets();
+  if(id==='metodos') renderMethods();
+  if(id==='analise') renderAnalysis();
+  if(id==='calendario') renderCalendar();
+  if(id==='gestao') renderGestao();
+  if(id==='diario') renderDiary();
+  if(id==='calculadora') initDutchRows();
+}
+
+// ═══════════════════════ STATS ENGINE ═══════════════════════
+function computeStats() {
+  const bets = state.bets.filter(b => b.resultado !== 'aberta' && b.resultado !== 'void');
+  const n = bets.length;
+  if(!n) return { pnl:0, wr:0, yield:0, dd:0, volume:0, ganhas:0, perdidas:0, oddMedia:0, streak:0, ev:0, abertas:0, maxWin:0, maxLoss:0 };
+
+  let pnl = 0, volume = 0, ganhas = 0, perdidas = 0, sumOdds = 0;
+  let peaks = [], equity = [];
+  let curStreak = 0, maxWin = 0, maxLoss = 0, lossStreak = 0;
+
+  bets.forEach(b => {
+    const stake = parseFloat(b.stake)||0;
+    const odd = parseFloat(b.odd)||1;
+    volume += stake;
+    sumOdds += odd;
+    const pl = betPnL(b);
+    pnl += pl;
+    equity.push(pnl);
+
+    if(b.resultado==='green'||b.resultado==='halfwin') { ganhas++; curStreak>0?curStreak++:curStreak=1; lossStreak=0; }
+    else if(b.resultado==='red'||b.resultado==='halfloss') { perdidas++; lossStreak>0?lossStreak++:lossStreak=1; curStreak=0; }
+    maxWin = Math.max(maxWin, curStreak);
+    maxLoss = Math.max(maxLoss, lossStreak);
+  });
+
+  // Drawdown
+  let peak=0, dd=0;
+  equity.forEach(e => { if(e>peak) peak=e; dd = Math.max(dd, peak===0?0:((peak-e)/Math.abs(state.config.bancaInicial||1000))*100); });
+
+  const wr = n ? (ganhas/n)*100 : 0;
+  const yld = volume ? (pnl/volume)*100 : 0;
+  const ev = n ? bets.reduce((s,b) => {
+    const prob = 1/(parseFloat(b.odd)||2);
+    return s + (prob*(parseFloat(b.odd)-1)*(1-prob));
+  }, 0)/n : 0;
+
+  const abertas = state.bets.filter(b=>b.resultado==='aberta').length;
+  return { pnl, wr, yield: yld, dd, volume, ganhas, perdidas, oddMedia: n?sumOdds/n:0, streak: maxWin, ev, abertas, maxWin, maxLoss, equity, n };
+}
+
+function betPnL(b) {
+  const stake = parseFloat(b.stake)||0;
+  const odd = parseFloat(b.odd)||1;
+  if(b.resultado==='green') return stake*(odd-1);
+  if(b.resultado==='red') return -stake;
+  if(b.resultado==='cashout') return (parseFloat(b.cashoutVal)||0)-stake;
+  if(b.resultado==='halfwin') return stake*(odd-1)*0.5;
+  if(b.resultado==='halfloss') return -stake*0.5;
+  if(b.resultado==='void') return 0;
+  return 0;
+}
+
+// ═══════════════════════ DASHBOARD ═══════════════════════
+let equityChartInst=null, sportChartInst=null, marketChartInst=null, oddChartInst=null;
+
+function renderDashboard() {
+  const now = new Date();
+  document.getElementById('dash-date').textContent = now.toLocaleDateString('pt-BR',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+
+  const s = computeStats();
+  const banca = (parseFloat(state.config.bancaInicial)||0) + s.pnl + state.movements.filter(m=>m.tipo==='deposito'||m.tipo==='bonus').reduce((a,m)=>a+parseFloat(m.valor||0),0) - state.movements.filter(m=>m.tipo==='saque').reduce((a,m)=>a+parseFloat(m.valor||0),0);
+
+  document.getElementById('topbar-banca').textContent = fmt(banca);
+
+  const el = (id,v) => document.getElementById(id).textContent = v;
+  el('m-pnl', fmt(s.pnl));
+  document.getElementById('m-pnl').style.color = colorVal(s.pnl);
+  const bancaInicial = parseFloat(state.config.bancaInicial)||1000;
+  const roi = bancaInicial ? (s.pnl/bancaInicial)*100 : 0;
+  const roiEl = document.getElementById('m-pnl-pct');
+  roiEl.textContent = fmtPct(roi);
+  roiEl.className = s.pnl >= 0 ? 'up' : 'down';
+
+  el('m-wr', fmtPct(s.wr));
+  el('m-wr-n', s.n);
+  el('m-yield', fmtPct(s.yield));
+  el('m-dd', fmtPct(s.dd));
+
+  el('s-abertas', s.abertas);
+  el('s-ganhas', s.ganhas);
+  el('s-perdidas', s.perdidas);
+  el('s-volume', fmt(s.volume));
+  el('s-odd-media', s.oddMedia ? fmtOdd(s.oddMedia) : '—');
+  el('s-streak', s.streak + ' greens');
+  const evEl = document.getElementById('s-ev');
+  evEl.textContent = s.ev ? fmtPct(s.ev*100) : '—';
+  evEl.style.color = s.ev > 0 ? 'var(--green)' : s.ev < 0 ? 'var(--red)' : 'var(--muted)';
+
+  renderRecentBets();
+  renderEquityChart();
+  renderSportChart();
+  renderMarketChart();
+  renderOddChart();
+}
+
+function renderRecentBets() {
+  const div = document.getElementById('recent-bets');
+  const recent = [...state.bets]
+    .map((b,i)=>({...b,_i:i}))
+    .sort((a,b)=> a.data!==b.data ? b.data.localeCompare(a.data) : b._i-a._i)
+    .slice(0,5);
+  if(!recent.length) {
+    div.innerHTML = '<div class="empty-state" style="padding:30px;"><div class="empty-state-icon">⬡</div><div class="empty-state-text">Nenhuma aposta registrada</div></div>';
+    return;
+  }
+  div.innerHTML = '<table style="width:100%;border-collapse:collapse;">' +
+    recent.map(b => {
+      const pl = betPnL(b);
+      const rBadge = resultBadge(b.resultado);
+      return `<tr style="border-bottom:1px solid var(--border);">
+        <td style="padding:10px 14px;font-size:12px;color:var(--muted);">${b.data||''}</td>
+        <td style="padding:10px 14px;font-size:13px;">${b.evento||'—'}</td>
+        <td style="padding:10px 14px;">${rBadge}</td>
+        <td style="padding:10px 14px;font-family:var(--font-mono);font-size:13px;" style="color:${colorVal(pl)}">${b.resultado!=='aberta'&&b.resultado!=='void'?`<span style="color:${colorVal(pl)}">${fmt(pl)}</span>`:'<span style="color:var(--muted)">—</span>'}</td>
+      </tr>`;
+    }).join('') + '</table>';
+}
+
+function resultBadge(r) {
+  const map = {green:'badge-green',red:'badge-red',aberta:'badge-gray',cashout:'badge-amber',void:'badge-gray',halfwin:'badge-blue',halfloss:'badge-red'};
+  const label = {green:'Green ✓',red:'Red ✗',aberta:'Aberta',cashout:'Cashout',void:'Reembolso',halfwin:'½ Win',halfloss:'½ Loss'};
+  return `<span class="badge ${map[r]||'badge-gray'}">${label[r]||r}</span>`;
+}
+
+let equityRange = 'all';
+let equityMethodFilter = []; // empty = all, else array of method names to show
+
+function setEquityRange(r, btn) {
+  equityRange = r;
+  document.querySelectorAll('#equity-range .odds-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  renderEquityChart();
+}
+
+function toggleEquityMethod(name, btn) {
+  const idx = equityMethodFilter.indexOf(name);
+  if(idx===-1) equityMethodFilter.push(name);
+  else equityMethodFilter.splice(idx,1);
+  btn.classList.toggle('active', equityMethodFilter.includes(name));
+  renderEquityChart();
+}
+
+function renderEquityMethodFilters() {
+  const bar = document.getElementById('equity-method-filters');
+  if(!bar) return;
+  bar.innerHTML = state.methods.map(m=>{
+    const active = equityMethodFilter.includes(m.nome);
+    return `<button class="odds-btn${active?' active':''}" onclick="toggleEquityMethod('${m.nome.replace(/'/g,'\\\'').replace(/"/g,'&quot;')}',this)">${m.nome}</button>`;
+  }).join('');
+}
+
+function renderEquityChart() {
+  const ctx = document.getElementById('equityChart');
+  if(!ctx) return;
+  if(equityChartInst) { equityChartInst.destroy(); equityChartInst=null; }
+
+  renderEquityMethodFilters();
+
+  let allBets = [...state.bets]
+    .filter(b=>b.resultado!=='aberta'&&b.resultado!=='void'&&b.data)
+    .map((b,origIdx)=>({...b,_origIdx:origIdx}))
+    .sort((a,b)=> a.data!==b.data ? a.data.localeCompare(b.data) : a._origIdx-b._origIdx);
+
+  if(equityRange==='30') { const d30=dateOffsetStr(-30); allBets=allBets.filter(b=>b.data>=d30); }
+  if(equityRange==='7')  { const d7=dateOffsetStr(-7);  allBets=allBets.filter(b=>b.data>=d7);  }
+
+  if(!allBets.length) return;
+
+  // Palette for method lines
+  const palette = ['#00e676','#4fc3f7','#ffb300','#ce93d8','#ff6b6b','#80cbc4','#ffcc02','#ff8a65'];
+
+  const datasets = [];
+
+  // Always show overall curve
+  const showOverall = equityMethodFilter.length === 0;
+  if(showOverall) {
+    let cum = 0;
+    const data = allBets.map(b=>{ cum+=betPnL(b); return cum; });
+    datasets.push({
+      label:'Total',
+      data,
+      fill: true,
+      borderColor:'#00e676',
+      backgroundColor:'rgba(0,230,118,0.06)',
+      tension:0.3, pointRadius:0, pointHoverRadius:4, borderWidth:2,
+    });
+  }
+
+  // Per-method curves when filters active
+  if(equityMethodFilter.length > 0) {
+    equityMethodFilter.forEach((mName, mi) => {
+      const color = palette[(mi+1) % palette.length];
+      const mBets = allBets.filter(b=>b.metodo===mName);
+      if(!mBets.length) return;
+      let cum = 0;
+      const data = mBets.map(b=>{ cum+=betPnL(b); return cum; });
+      datasets.push({
+        label: mName,
+        data,
+        fill: false,
+        borderColor: color,
+        backgroundColor: 'transparent',
+        tension:0.3, pointRadius:0, pointHoverRadius:4, borderWidth:2,
+        spanGaps: true,
+      });
+    });
+    // Also show total as dim reference
+    let cum = 0;
+    const totalData = allBets.map(b=>{ cum+=betPnL(b); return cum; });
+    datasets.unshift({
+      label:'Total',
+      data: totalData,
+      fill: false,
+      borderColor:'rgba(255,255,255,0.15)',
+      backgroundColor:'transparent',
+      tension:0.3, pointRadius:0, pointHoverRadius:0, borderWidth:1.5,
+      borderDash:[4,4],
+    });
+  }
+
+  // Use all bets labels for x axis (dates)
+  const labels = allBets.map(b=>b.data||'');
+
+  equityChartInst = new Chart(ctx, {
+    type:'line',
+    data:{ labels, datasets },
+    options:{
+      responsive:true, maintainAspectRatio:false,
+      interaction:{ mode:'index', intersect:false },
+      plugins:{
+        legend:{
+          display: equityMethodFilter.length > 0,
+          labels:{ color:'#9ca3af', font:{size:11}, boxWidth:12, padding:16 }
+        },
+        tooltip:{
+          callbacks:{
+            label: c => `${c.dataset.label}: ${fmt(c.raw)}`
+          }
+        }
+      },
+      scales:{
+        x:{ display:true, grid:{color:'rgba(255,255,255,0.04)'}, ticks:{color:'#6b7280',font:{size:10},maxTicksLimit:10} },
+        y:{ display:true, grid:{color:'rgba(255,255,255,0.04)'}, ticks:{color:'#6b7280',font:{size:10},callback:v=>'R$'+v} }
+      }
+    }
+  });
+}
+
+function renderSportChart() {
+  const ctx = document.getElementById('sportChart'); if(!ctx) return;
+  if(sportChartInst){sportChartInst.destroy();sportChartInst=null;}
+  const bets = state.bets.filter(b=>b.resultado!=='aberta'&&b.resultado!=='void');
+  const sports = {};
+  bets.forEach(b=>{ sports[b.esporte||'Outros']=(sports[b.esporte||'Outros']||0)+betPnL(b); });
+  const labels = Object.keys(sports), data = Object.values(sports);
+  if(!labels.length) return;
+  const colors = ['#00e676','#4fc3f7','#ffb300','#ff4444','#ce93d8','#80cbc4'];
+  sportChartInst = new Chart(ctx,{type:'doughnut',data:{labels,datasets:[{data,backgroundColor:colors,borderWidth:0}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'right',labels:{color:'#6b7280',font:{size:11},boxWidth:10}}}}});
+}
+
+function renderMarketChart() {
+  const ctx = document.getElementById('marketChart'); if(!ctx) return;
+  if(marketChartInst){marketChartInst.destroy();marketChartInst=null;}
+  const bets = state.bets.filter(b=>b.resultado!=='aberta'&&b.resultado!=='void');
+  const mkts = {};
+  bets.forEach(b=>{ mkts[b.mercado||'Outros']=(mkts[b.mercado||'Outros']||0)+betPnL(b); });
+  const labels = Object.keys(mkts).slice(0,6), data = labels.map(l=>mkts[l]);
+  if(!labels.length) return;
+  const colors = labels.map(l=>mkts[l]>=0?'rgba(0,230,118,0.7)':'rgba(255,68,68,0.7)');
+  marketChartInst = new Chart(ctx,{type:'bar',data:{labels,datasets:[{data,backgroundColor:colors,borderRadius:4}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{color:'#6b7280',font:{size:10}},grid:{display:false}},y:{ticks:{color:'#6b7280',font:{size:10}},grid:{color:'rgba(255,255,255,0.04)'}}}}});
+}
+
+function renderOddChart() {
+  const ctx = document.getElementById('oddChart'); if(!ctx) return;
+  if(oddChartInst){oddChartInst.destroy();oddChartInst=null;}
+  const bets = state.bets.filter(b=>b.resultado!=='aberta'&&b.resultado!=='void');
+  const bins = {'1.01-1.50':0,'1.51-2.00':0,'2.01-2.50':0,'2.51-3.00':0,'3.01+':0};
+  bets.forEach(b=>{
+    const o=parseFloat(b.odd)||0;
+    if(o<=1.50) bins['1.01-1.50']++;
+    else if(o<=2.00) bins['1.51-2.00']++;
+    else if(o<=2.50) bins['2.01-2.50']++;
+    else if(o<=3.00) bins['2.51-3.00']++;
+    else bins['3.01+']++;
+  });
+  oddChartInst = new Chart(ctx,{type:'bar',data:{labels:Object.keys(bins),datasets:[{data:Object.values(bins),backgroundColor:'rgba(79,195,247,0.6)',borderRadius:4}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{color:'#6b7280',font:{size:10}},grid:{display:false}},y:{ticks:{color:'#6b7280',font:{size:10},stepSize:1},grid:{color:'rgba(255,255,255,0.04)'}}}}});
+}
+
+// ═══════════════════════ BETS ═══════════════════════
+let betFilter = 'all';
+let betMethodFilter = '';
+
+function filterBets(f, el) {
+  betFilter = f;
+  el.closest('.filter-bar').querySelectorAll('.filter-chip').forEach(c=>c.classList.remove('active'));
+  el.classList.add('active');
+  renderBets();
+}
+
+function filterMethod(m, el) {
+  betMethodFilter = m;
+  document.getElementById('method-filter-bar').querySelectorAll('.filter-chip').forEach(c=>c.classList.remove('active'));
+  el.classList.add('active');
+  renderBets();
+}
+
+function populateMethodFilterBar() {
+  const bar = document.getElementById('method-filter-bar');
+  if(!bar) return;
+  // Keep "Todos" chip, rebuild method chips
+  const chips = state.methods.map(m=>
+    `<div class="filter-chip${betMethodFilter===m.nome?' active':''}" onclick="filterMethod('${m.nome.replace(/'/g,'\\\'').replace(/"/g,'&quot;')}',this)">${m.nome}</div>`
+  ).join('');
+  // Also add "Sem método" option if any bets have no method
+  const hasBare = state.bets.some(b=>!b.metodo);
+  const bareChip = hasBare ? `<div class="filter-chip${betMethodFilter==='__none__'?' active':''}" onclick="filterMethod('__none__',this)">Sem método</div>` : '';
+  bar.innerHTML = `<span style="color:var(--muted);font-size:12px;font-family:var(--font-mono);">MÉTODO:</span>
+    <div class="filter-chip${betMethodFilter===''?' active':''}" onclick="filterMethod('',this)">Todos</div>
+    ${chips}${bareChip}`;
+}
+
+function renderBets() {
+  populateMethodFilterBar();
+  const tbody = document.getElementById('bets-tbody');
+  const search = (document.getElementById('search-bets')?.value||'').toLowerCase();
+
+  // Chronological sort: most recent date first; within same day, most recently registered first
+  let bets = [...state.bets]
+    .map((b,origIdx)=>({...b,_origIdx:origIdx}))
+    .sort((a,b)=> a.data!==b.data ? b.data.localeCompare(a.data) : b._origIdx-a._origIdx);
+
+  // Status filter
+  if(betFilter!=='all') bets = bets.filter(b=>b.resultado===betFilter);
+
+  // Method filter
+  if(betMethodFilter==='__none__') bets = bets.filter(b=>!b.metodo);
+  else if(betMethodFilter!=='') bets = bets.filter(b=>b.metodo===betMethodFilter);
+
+  // Text search
+  if(search) bets = bets.filter(b=>
+    (b.evento||'').toLowerCase().includes(search)||
+    (b.mercado||'').toLowerCase().includes(search)||
+    (b.esporte||'').toLowerCase().includes(search)||
+    (b.metodo||'').toLowerCase().includes(search)
+  );
+
+  document.getElementById('badge-apostas').textContent = state.bets.length;
+
+  // Counter bar — reflects current filter
+  const cTotal    = bets.length;
+  const cGreens   = bets.filter(b=>b.resultado==='green'||b.resultado==='halfwin').length;
+  const cReds     = bets.filter(b=>b.resultado==='red'||b.resultado==='halfloss').length;
+  const cAbertas  = bets.filter(b=>b.resultado==='aberta').length;
+  const cCashouts = bets.filter(b=>b.resultado==='cashout').length;
+  const cPnL      = bets.reduce((a,b)=>a+betPnL(b),0);
+  const cVol      = bets.reduce((a,b)=>a+parseFloat(b.stake||0),0);
+  const cWR       = (cGreens+cReds)>0 ? (cGreens/(cGreens+cReds)*100) : 0;
+  const cYield    = cVol>0 ? (cPnL/cVol)*100 : 0;
+
+  const counterItems = [
+    { label:'Total filtrado', val: cTotal,             color:'var(--text)' },
+    { label:'Greens',         val: cGreens,            color:'var(--green)' },
+    { label:'Reds',           val: cReds,              color:'var(--red)' },
+    { label:'Abertas',        val: cAbertas,           color:'var(--muted)' },
+    { label:'Cashouts',       val: cCashouts,          color:'var(--amber)' },
+    { label:'Win Rate',       val: cWR.toFixed(1)+'%', color: cWR>=50?'var(--green)':'var(--red)' },
+    { label:'Yield',          val: (cYield>=0?'+':'')+cYield.toFixed(1)+'%', color: colorVal(cYield) },
+    { label:'P&L',            val: fmt(cPnL),          color: colorVal(cPnL) },
+  ];
+  document.getElementById('bets-counter').innerHTML = counterItems.map(c=>`
+    <div style="flex:1;padding:10px 14px;border-right:1px solid var(--border);last-child:border-right:none;">
+      <div style="font-size:10px;font-family:var(--font-mono);color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px;">${c.label}</div>
+      <div style="font-family:var(--font-display);font-size:16px;font-weight:700;color:${c.color};">${c.val}</div>
+    </div>`).join('');
+
+  if(!bets.length) {
+    tbody.innerHTML = `<tr><td colspan="10"><div class="empty-state" style="padding:40px;"><div class="empty-state-icon">⬡</div><div>Nenhuma aposta encontrada</div></div></td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = bets.map((b) => {
+    const pl = betPnL(b);
+    const idx = state.bets.findIndex(x=>x.id===b.id);
+    return `<tr>
+      <td style="color:var(--muted);font-size:12px;white-space:nowrap;">${b.data||''}</td>
+      <td><div style="font-weight:500;">${b.evento||'—'}</div><div style="font-size:11px;color:var(--muted);">${b.selecao||''}</div></td>
+      <td style="font-size:12px;color:var(--muted);">${b.mercado||'—'}</td>
+      <td><span class="badge badge-gray">${b.esporte||'—'}</span></td>
+      <td style="font-family:var(--font-mono);">${fmtOdd(b.odd)}</td>
+      <td style="font-family:var(--font-mono);">${fmt(b.stake)}</td>
+      <td style="font-size:12px;color:var(--muted);">${b.metodo||'—'}</td>
+      <td>${resultBadge(b.resultado)}</td>
+      <td style="font-family:var(--font-mono);color:${colorVal(pl)};font-weight:500;">${b.resultado!=='aberta'&&b.resultado!=='void'?fmt(pl):'—'}</td>
+      <td><div class="row-actions">
+        <button class="btn-icon btn-sm" onclick="editBet(${idx})" title="Editar">✎</button>
+        <button class="btn-icon btn-sm" onclick="deleteBet(${idx})" title="Excluir" style="color:var(--red);">✕</button>
+      </div></td>
+    </tr>`;
+  }).join('');
+}
+
+document.getElementById('a-resultado').addEventListener('change', function() {
+  document.getElementById('cashout-row').style.display = (this.value==='cashout') ? 'grid' : 'none';
+});
+
+function populateMethodSelect() {
+  const sel = document.getElementById('a-metodo');
+  sel.innerHTML = '<option value="">Sem método</option>' + state.methods.map(m=>`<option value="${m.nome}">${m.nome}</option>`).join('');
+}
+
+let editingBetIdx = null; // null = nova aposta, number = índice da aposta sendo editada
+
+function saveBet() {
+  const required = ['a-evento','a-odd','a-stake'];
+  for(const id of required) {
+    if(!document.getElementById(id).value.trim()) { notify('Preencha evento, odd e stake', 'error'); return; }
+  }
+  const bet = {
+    id: editingBetIdx !== null ? state.bets[editingBetIdx].id : Date.now(),
+    data: document.getElementById('a-data').value,
+    esporte: document.getElementById('a-esporte').value,
+    evento: document.getElementById('a-evento').value,
+    mercado: document.getElementById('a-mercado').value,
+    selecao: document.getElementById('a-selecao').value,
+    odd: document.getElementById('a-odd').value,
+    stake: document.getElementById('a-stake').value,
+    casa: document.getElementById('a-casa').value,
+    metodo: document.getElementById('a-metodo').value,
+    clv: document.getElementById('a-clv').value,
+    resultado: document.getElementById('a-resultado').value,
+    cashoutVal: document.getElementById('a-cashout-val').value,
+    notas: document.getElementById('a-notas').value,
+  };
+
+  if(editingBetIdx !== null) {
+    // Replace in place — preserves position in array = preserves registration order
+    state.bets.splice(editingBetIdx, 1, bet);
+    editingBetIdx = null;
+    notify('Aposta atualizada!');
+  } else {
+    state.bets.push(bet);
+    notify('Aposta registrada com sucesso!');
+  }
+
+  saveState();
+  closeModal('modal-aposta');
+  resetBetForm();
+  renderDashboard();
+  renderBets();
+}
+
+function resetBetForm() {
+  ['a-evento','a-mercado','a-selecao','a-odd','a-stake','a-casa','a-clv','a-cashout-val','a-notas'].forEach(id => document.getElementById(id).value='');
+  document.getElementById('a-resultado').value='aberta';
+  document.getElementById('a-cashout-row').style.display='none';
+  editingBetIdx = null;
+}
+
+function deleteBet(idx) {
+  if(!confirm('Excluir esta aposta?')) return;
+  state.bets.splice(idx,1);
+  saveState();
+  renderBets();
+  renderDashboard();
+  notify('Aposta excluída');
+}
+
+function editBet(idx) {
+  const b = state.bets[idx];
+  editingBetIdx = idx; // store index — no deletion until save
+  document.getElementById('a-data').value = b.data||'';
+  document.getElementById('a-esporte').value = b.esporte||'Futebol';
+  document.getElementById('a-evento').value = b.evento||'';
+  document.getElementById('a-mercado').value = b.mercado||'';
+  document.getElementById('a-selecao').value = b.selecao||'';
+  document.getElementById('a-odd').value = b.odd||'';
+  document.getElementById('a-stake').value = b.stake||'';
+  document.getElementById('a-casa').value = b.casa||'';
+  document.getElementById('a-clv').value = b.clv||'';
+  document.getElementById('a-resultado').value = b.resultado||'aberta';
+  document.getElementById('a-cashout-val').value = b.cashoutVal||'';
+  document.getElementById('a-notas').value = b.notas||'';
+  document.getElementById('cashout-row').style.display = b.resultado==='cashout'?'grid':'none';
+  populateMethodSelect();
+  document.getElementById('a-metodo').value = b.metodo||'';
+  openModal('modal-aposta');
+}
+
+// ═══════════════════════ METHODS ═══════════════════════
+function saveMethod() {
+  const nome = document.getElementById('m-nome').value.trim();
+  if(!nome) { notify('Informe o nome do método','error'); return; }
+  const data = {
+    nome,
+    esporte: document.getElementById('m-esporte').value,
+    status: document.getElementById('m-status').value,
+    wrAlvo: document.getElementById('m-wr-alvo').value,
+    oddAlvo: document.getElementById('m-odd-alvo').value,
+    desc: document.getElementById('m-desc').value,
+  };
+  if(editingMethodIdx !== null) {
+    const oldNome = state.methods[editingMethodIdx].nome;
+    data.id = state.methods[editingMethodIdx].id;
+    state.methods[editingMethodIdx] = data;
+    // Update bet references if name changed
+    if(oldNome !== nome) state.bets.forEach(b=>{ if(b.metodo===oldNome) b.metodo=nome; });
+    editingMethodIdx = null;
+    notify('Método atualizado!');
+  } else {
+    data.id = Date.now();
+    state.methods.push(data);
+    notify('Método criado!');
+  }
+  saveState();
+  closeModal('modal-metodo');
+  ['m-nome','m-wr-alvo','m-odd-alvo','m-desc'].forEach(id=>document.getElementById(id).value='');
+  renderMethods();
+}
+
+function renderMethods() {
+  const grid = document.getElementById('methods-grid');
+  if(!state.methods.length) {
+    grid.innerHTML = '<div class="empty-state" style="grid-column:1/-1;"><div class="empty-state-icon">◎</div><div class="empty-state-text">Nenhum método cadastrado</div></div>';
+    return;
+  }
+  grid.innerHTML = state.methods.map((m,i) => {
+    const bets = state.bets.filter(b=>b.metodo===m.nome&&b.resultado!=='aberta'&&b.resultado!=='void');
+    const ganhas = bets.filter(b=>b.resultado==='green'||b.resultado==='halfwin').length;
+    const wr = bets.length ? (ganhas/bets.length)*100 : 0;
+    const pnl = bets.reduce((a,b)=>a+betPnL(b),0);
+    const statusColors = {validando:'amber',ativo:'green',pausado:'red',arquivado:'gray'};
+    const statusLabels = {validando:'Validando',ativo:'Ativo',pausado:'Pausado',arquivado:'Arquivado'};
+    const sc = statusColors[m.status]||'gray';
+    return `<div class="card">
+      <div class="card-header">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <div class="method-status" style="background:var(--${sc});box-shadow:0 0 6px var(--${sc}-glow,var(--${sc}));"></div>
+          <span class="card-title">${m.nome}</span>
+        </div>
+        <span class="badge badge-${sc}">${statusLabels[m.status]||m.status}</span>
+      </div>
+      <div class="card-body">
+        <div style="display:flex;flex-direction:column;gap:12px;">
+          <div style="display:flex;justify-content:space-between;"><span style="color:var(--muted);font-size:12px;">Esporte</span><span style="font-size:13px;">${m.esporte}</span></div>
+          <div style="display:flex;justify-content:space-between;"><span style="color:var(--muted);font-size:12px;">Apostas</span><span style="font-size:13px;font-family:var(--font-mono);">${bets.length}</span></div>
+          <div style="display:flex;justify-content:space-between;"><span style="color:var(--muted);font-size:12px;">Win Rate</span>
+            <span style="font-family:var(--font-mono);font-size:13px;color:${wr>=parseFloat(m.wrAlvo||0)?'var(--green)':'var(--red)'};">${fmtPct(wr)} <span style="color:var(--muted);">/ ${m.wrAlvo||'—'}%</span></span>
+          </div>
+          <div style="display:flex;justify-content:space-between;"><span style="color:var(--muted);font-size:12px;">P&L</span><span style="font-family:var(--font-mono);font-size:13px;color:${colorVal(pnl)}">${fmt(pnl)}</span></div>
+          ${bets.length?`<div class="progress-bar"><div class="progress-fill" style="width:${Math.min(100,bets.length/20*100)}%;background:var(--${sc});"></div></div><div style="font-size:10px;color:var(--muted);text-align:right;">${bets.length}/20 apostas amostra</div>`:''}
+          ${m.desc?`<div style="font-size:12px;color:var(--muted);border-top:1px solid var(--border);padding-top:10px;">${m.desc}</div>`:''}
+        </div>
+        <div style="margin-top:14px;display:flex;gap:8px;">
+          <button class="btn btn-secondary btn-sm" onclick="editMethod(${i})">✎ Editar</button>
+          <button class="btn btn-secondary btn-sm" onclick="toggleMethodStatus(${i})">Alterar Status</button>
+          <button class="btn btn-danger btn-sm" onclick="deleteMethod(${i})">Excluir</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function toggleMethodStatus(i) {
+  const cycle = ['validando','ativo','pausado','arquivado'];
+  const cur = state.methods[i].status;
+  state.methods[i].status = cycle[(cycle.indexOf(cur)+1)%cycle.length];
+  saveState(); renderMethods();
+}
+
+function deleteMethod(i) {
+  if(!confirm('Excluir este método?')) return;
+  state.methods.splice(i,1);
+  saveState(); renderMethods(); notify('Método excluído');
+}
+
+let editingMethodIdx = null;
+function editMethod(i) {
+  const m = state.methods[i];
+  editingMethodIdx = i;
+  document.getElementById('m-nome').value = m.nome||'';
+  document.getElementById('m-esporte').value = m.esporte||'Futebol';
+  document.getElementById('m-status').value = m.status||'validando';
+  document.getElementById('m-wr-alvo').value = m.wrAlvo||'';
+  document.getElementById('m-odd-alvo').value = m.oddAlvo||'';
+  document.getElementById('m-desc').value = m.desc||'';
+  document.getElementById('modal-metodo-title').textContent = 'Editar Método';
+  openModal('modal-metodo');
+}
+
+// ═══════════════════════ ANALYSIS ═══════════════════════
+let monthlyChartInst=null, wrSportChartInst=null, weekdayChartInst=null, distChartInst=null;
+
+function switchAnalyseTab(id, el) {
+  document.querySelectorAll('#page-analise .tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('#page-analise .tab-content').forEach(c=>c.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('tab-'+id).classList.add('active');
+  if(id==='performance') renderAnalysisPerformance();
+  if(id==='risco') renderAnalysisRisk();
+  if(id==='clv') renderCLV();
+}
+
+function renderAnalysis() {
+  renderAnalysisPerformance();
+}
+
+function renderAnalysisPerformance() {
+  // Monthly P&L
+  const ctx1 = document.getElementById('monthlyChart'); if(!ctx1) return;
+  if(monthlyChartInst){monthlyChartInst.destroy();monthlyChartInst=null;}
+  const monthly = {};
+  state.bets.filter(b=>b.resultado!=='aberta').forEach(b=>{
+    if(!b.data) return;
+    const key = b.data.substring(0,7);
+    monthly[key] = (monthly[key]||0) + betPnL(b);
+  });
+  const mLabels = Object.keys(monthly).sort();
+  const mData = mLabels.map(k=>monthly[k]);
+  monthlyChartInst = new Chart(ctx1,{type:'bar',data:{labels:mLabels,datasets:[{data:mData,backgroundColor:mData.map(v=>v>=0?'rgba(0,230,118,0.7)':'rgba(255,68,68,0.7)'),borderRadius:4}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{color:'#6b7280',font:{size:10}},grid:{display:false}},y:{ticks:{color:'#6b7280',font:{size:10}},grid:{color:'rgba(255,255,255,0.04)'}}}}});
+
+  // WR by Sport
+  const ctx2 = document.getElementById('wrSportChart'); if(!ctx2) return;
+  if(wrSportChartInst){wrSportChartInst.destroy();wrSportChartInst=null;}
+  const sports = {};
+  state.bets.filter(b=>b.resultado!=='aberta'&&b.resultado!=='void').forEach(b=>{
+    const sp = b.esporte||'Outros';
+    if(!sports[sp]) sports[sp]={ganhas:0,total:0};
+    sports[sp].total++;
+    if(b.resultado==='green'||b.resultado==='halfwin') sports[sp].ganhas++;
+  });
+  const spLabels = Object.keys(sports);
+  const spData = spLabels.map(k=>(sports[k].ganhas/sports[k].total)*100);
+  wrSportChartInst = new Chart(ctx2,{type:'bar',data:{labels:spLabels,datasets:[{data:spData,backgroundColor:'rgba(79,195,247,0.7)',borderRadius:4}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{color:'#6b7280',font:{size:10}},grid:{display:false}},y:{min:0,max:100,ticks:{color:'#6b7280',font:{size:10},callback:v=>v+'%'},grid:{color:'rgba(255,255,255,0.04)'}}}}});
+
+  // Weekday
+  const ctx3 = document.getElementById('weekdayChart'); if(!ctx3) return;
+  if(weekdayChartInst){weekdayChartInst.destroy();weekdayChartInst=null;}
+  const days = ['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+  const dayPnL = new Array(7).fill(0);
+  state.bets.filter(b=>b.resultado!=='aberta'&&b.resultado!=='void'&&b.data).forEach(b=>{
+    const parts=b.data.split('-');
+    const dow=new Date(parseInt(parts[0]),parseInt(parts[1])-1,parseInt(parts[2])).getDay();
+    dayPnL[dow] += betPnL(b);
+  });
+  weekdayChartInst = new Chart(ctx3,{type:'bar',data:{labels:days,datasets:[{data:dayPnL,backgroundColor:dayPnL.map(v=>v>=0?'rgba(0,230,118,0.7)':'rgba(255,68,68,0.7)'),borderRadius:4}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{color:'#6b7280',font:{size:10}},grid:{display:false}},y:{ticks:{color:'#6b7280',font:{size:10}},grid:{color:'rgba(255,255,255,0.04)'}}}}});
+}
+
+function renderAnalysisRisk() {
+  const s = computeStats();
+  document.getElementById('a-dd-atual').textContent = fmtPct(s.dd);
+  document.getElementById('a-max-loss').textContent = s.maxLoss||0;
+  document.getElementById('a-max-win').textContent = s.maxWin||0;
+
+  // Sharpe
+  const bets = state.bets.filter(b=>b.resultado!=='aberta'&&b.resultado!=='void');
+  const returns = bets.map(b=>{ const pl=betPnL(b); return pl/(parseFloat(b.stake)||1)*100; });
+  if(returns.length>1){
+    const mean = returns.reduce((a,b)=>a+b,0)/returns.length;
+    const std = Math.sqrt(returns.reduce((a,b)=>a+(b-mean)**2,0)/returns.length);
+    const sharpe = std ? mean/std : 0;
+    document.getElementById('a-sharpe').textContent = sharpe.toFixed(2);
+  } else { document.getElementById('a-sharpe').textContent = '—'; }
+
+  // Distribution chart
+  const ctx = document.getElementById('distChart'); if(!ctx) return;
+  if(distChartInst){distChartInst.destroy();distChartInst=null;}
+  const plValues = bets.map(betPnL);
+  const mn = Math.min(...plValues,0)-10, mx = Math.max(...plValues,0)+10;
+  const binCount = 10;
+  const binSize = (mx-mn)/binCount;
+  const bins = Array.from({length:binCount},(_,i)=>mn+i*binSize);
+  const binCounts = new Array(binCount).fill(0);
+  plValues.forEach(v=>{
+    const idx = Math.min(Math.floor((v-mn)/binSize),binCount-1);
+    if(idx>=0&&idx<binCount) binCounts[idx]++;
+  });
+  distChartInst = new Chart(ctx,{type:'bar',data:{labels:bins.map(b=>'R$'+Math.round(b)),datasets:[{data:binCounts,backgroundColor:bins.map(b=>b>=0?'rgba(0,230,118,0.7)':'rgba(255,68,68,0.7)'),borderRadius:2,barPercentage:1,categoryPercentage:1}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{color:'#6b7280',font:{size:9},maxRotation:45},grid:{display:false}},y:{ticks:{color:'#6b7280',font:{size:10},stepSize:1},grid:{color:'rgba(255,255,255,0.04)'}}}}});
+
+  // Risk details
+  const riskList = document.getElementById('risk-list');
+  const bancaI = parseFloat(state.config.bancaInicial)||1000;
+  const riskItems = [
+    {label:'Risco médio por aposta', val:bets.length?(s.volume/bets.length):0, fmt:fmt},
+    {label:'% média da banca por aposta', val:bets.length&&bancaI?(s.volume/bets.length/bancaI)*100:0, fmt:fmtPct},
+    {label:'Maior perda única', val:Math.min(0,...plValues), fmt:fmt},
+    {label:'Maior ganho único', val:Math.max(0,...plValues), fmt:fmt},
+    {label:'Volume total apostado', val:s.volume, fmt:fmt},
+  ];
+  riskList.innerHTML = riskItems.map(r=>`
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <span style="color:var(--muted);font-size:13px;">${r.label}</span>
+      <span style="font-family:var(--font-mono);font-size:13px;">${r.fmt(r.val)}</span>
+    </div>`).join('');
+}
+
+function renderCLV() {
+  const tbody = document.getElementById('clv-table');
+  const bets = state.bets.filter(b=>b.clv&&parseFloat(b.clv)>0);
+  if(!bets.length) {
+    tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:30px;color:var(--muted);">Nenhuma aposta com CLV registrado</td></tr>';
+    return;
+  }
+  tbody.innerHTML = bets.map(b=>{
+    const clvPct = ((parseFloat(b.odd)/parseFloat(b.clv))-1)*100;
+    const pl = betPnL(b);
+    return `<tr>
+      <td style="color:var(--muted);font-size:12px;">${b.data||''}</td>
+      <td>${b.evento||'—'}</td>
+      <td style="font-family:var(--font-mono);">${fmtOdd(b.odd)}</td>
+      <td style="font-family:var(--font-mono);">${fmtOdd(b.clv)}</td>
+      <td style="font-family:var(--font-mono);color:${colorVal(clvPct)}">${clvPct>0?'+':''}${clvPct.toFixed(1)}%</td>
+      <td style="font-family:var(--font-mono);color:${colorVal(pl)}">${fmt(pl)}</td>
+    </tr>`;
+  }).join('');
+}
+
+// ═══════════════════════ CALENDAR ═══════════════════════
+let calMethodFilter = '';
+
+function changeMonth(d) {
+  state.calMonth += d;
+  if(state.calMonth>11){state.calMonth=0;state.calYear++;}
+  if(state.calMonth<0){state.calMonth=11;state.calYear--;}
+  renderCalendar();
+}
+
+function setCalMethod(m, el) {
+  calMethodFilter = m;
+  document.getElementById('cal-method-bar').querySelectorAll('.filter-chip').forEach(c=>c.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('cal-day-detail').innerHTML = '';
+  renderCalendar();
+}
+
+function renderCalendar() {
+  const month = state.calMonth, year = state.calYear;
+  const months = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+  document.getElementById('cal-month-title').textContent = `${months[month]} ${year}`;
+
+  // Rebuild method filter bar
+  const bar = document.getElementById('cal-method-bar');
+  const methodChips = state.methods.map(m =>
+    `<div class="filter-chip${calMethodFilter===m.nome?' active':''}" onclick="setCalMethod('${m.nome.replace(/'/g,"\\'").replace(/"/g,'&quot;')}',this)">${m.nome}</div>`
+  ).join('');
+  bar.innerHTML = `<span style="font-size:11px;font-family:var(--font-mono);color:var(--muted);text-transform:uppercase;letter-spacing:.07em;">Método:</span>
+    <div class="filter-chip${calMethodFilter===''?' active':''}" onclick="setCalMethod('',this)">Todos</div>
+    ${methodChips}`;
+
+  const first = new Date(year,month,1).getDay();
+  const days  = new Date(year,month+1,0).getDate();
+  const today = new Date();
+
+  // Filter bets by month + method
+  const monthBets = state.bets.filter(b=>{
+    if(!b.data||b.resultado==='aberta'||b.resultado==='void') return false;
+    const parts=b.data.split('-');
+    if(parts.length<3) return false;
+    const bm=parseInt(parts[1])-1, by=parseInt(parts[0]);
+    if(bm!==month||by!==year) return false;
+    if(calMethodFilter && b.metodo!==calMethodFilter) return false;
+    return true;
+  });
+
+  // Monthly summary stats
+  const totalOps  = monthBets.length;
+  const greens    = monthBets.filter(b=>b.resultado==='green'||b.resultado==='halfwin').length;
+  const reds      = monthBets.filter(b=>b.resultado==='red'||b.resultado==='halfloss').length;
+  const cashouts  = monthBets.filter(b=>b.resultado==='cashout').length;
+  const monthPnL  = monthBets.reduce((a,b)=>a+betPnL(b),0);
+  const monthVol  = monthBets.reduce((a,b)=>a+parseFloat(b.stake||0),0);
+  const monthYield= monthVol ? (monthPnL/monthVol)*100 : 0;
+  const monthWR   = totalOps ? (greens/totalOps)*100 : 0;
+
+  const statItems = [
+    { label:'Operações', val: totalOps, display: totalOps, mono: true, color: 'var(--text)' },
+    { label:'Greens', val: greens, display: greens, mono: true, color: 'var(--green)' },
+    { label:'Reds', val: reds, display: reds, mono: true, color: 'var(--red)' },
+    { label:'Win Rate', val: monthWR, display: monthWR.toFixed(1)+'%', mono: true, color: monthWR>=50?'var(--green)':'var(--red)' },
+    { label:'P&L do Mês', val: monthPnL, display: fmt(monthPnL), mono: true, color: colorVal(monthPnL) },
+  ];
+  document.getElementById('cal-month-stats').innerHTML = statItems.map(s=>`
+    <div style="background:var(--bg3);border-radius:10px;padding:12px 14px;">
+      <div style="font-size:10px;font-family:var(--font-mono);color:var(--muted);text-transform:uppercase;letter-spacing:.07em;margin-bottom:6px;">${s.label}</div>
+      <div style="font-family:var(--font-display);font-size:20px;font-weight:700;color:${s.color};">${s.display}</div>
+    </div>`).join('');
+
+  // Build day map from filtered bets
+  const dayMap = {};
+  monthBets.forEach(b=>{
+    const bd=parseInt(b.data.split('-')[2]);
+    if(!dayMap[bd]) dayMap[bd]={pnl:0,count:0,greens:0,reds:0};
+    dayMap[bd].pnl += betPnL(b);
+    dayMap[bd].count++;
+    if(b.resultado==='green'||b.resultado==='halfwin') dayMap[bd].greens++;
+    if(b.resultado==='red'||b.resultado==='halfloss') dayMap[bd].reds++;
+  });
+
+  let html = '';
+  for(let i=0;i<first;i++) html+=`<div class="cal-day empty"></div>`;
+  for(let d=1;d<=days;d++){
+    const data = dayMap[d];
+    const isToday = today.getDate()===d&&today.getMonth()===month&&today.getFullYear()===year;
+    let cls = isToday?'today':'';
+    if(data) cls += data.pnl>0?' win':data.pnl<0?' loss':' neutral';
+    const tooltip = data
+      ? `P&L: ${fmt(data.pnl)} | ${data.greens}G ${data.reds}R`
+      : 'Sem apostas';
+    html += `<div class="cal-day ${cls}" onclick="showCalDay(${d},${month},${year})" title="${tooltip}">
+      ${d}${data?`<br><span style="font-size:8px">${data.count}</span>`:''}
+    </div>`;
+  }
+  document.getElementById('calendar-grid').innerHTML = html;
+}
+
+function showCalDay(d, m, y) {
+  let bets = state.bets.filter(b=>{
+    if(!b.data) return false;
+    const parts=b.data.split('-');
+    if(parseInt(parts[2])!==d||parseInt(parts[1])-1!==m||parseInt(parts[0])!==y) return false;
+    if(calMethodFilter && b.metodo!==calMethodFilter) return false;
+    return true;
+  });
+  const detail = document.getElementById('cal-day-detail');
+  if(!bets.length) { detail.innerHTML=''; return; }
+  const pnl = bets.reduce((a,b)=>a+betPnL(b),0);
+  const greens = bets.filter(b=>b.resultado==='green'||b.resultado==='halfwin').length;
+  const reds   = bets.filter(b=>b.resultado==='red'||b.resultado==='halfloss').length;
+  detail.innerHTML = `<div class="card">
+    <div class="card-header">
+      <span class="card-title">${d}/${m+1}/${y}</span>
+      <div style="display:flex;align-items:center;gap:14px;">
+        <span style="font-size:12px;font-family:var(--font-mono);color:var(--green);">${greens}G</span>
+        <span style="font-size:12px;font-family:var(--font-mono);color:var(--red);">${reds}R</span>
+        <span style="font-family:var(--font-mono);color:${colorVal(pnl)};font-weight:600;">${fmt(pnl)}</span>
+      </div>
+    </div>
+    <div class="card-body" style="padding:0;">
+      <table style="width:100%;border-collapse:collapse;">
+        ${bets.map(b=>`<tr style="border-bottom:1px solid var(--border);">
+          <td style="padding:8px 14px;font-size:13px;">${b.evento||'—'}</td>
+          <td style="padding:8px 14px;font-size:12px;color:var(--muted);">${b.metodo||''}</td>
+          <td style="padding:8px 14px;">${resultBadge(b.resultado)}</td>
+          <td style="padding:8px 14px;font-family:var(--font-mono);font-size:13px;color:${colorVal(betPnL(b))}">${b.resultado!=='aberta'&&b.resultado!=='void'?fmt(betPnL(b)):'—'}</td>
+        </tr>`).join('')}
+      </table>
+    </div>
+  </div>`;
+}
+
+// ═══════════════════════ CALCULADORAS ═══════════════════════
+function switchCalcTab(id, el) {
+  document.querySelectorAll('#page-calculadora .tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('#page-calculadora .tab-content').forEach(c=>c.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('calc-'+id).classList.add('active');
+}
+
+function calcKelly() {
+  const banca=parseFloat(document.getElementById('k-banca').value)||0;
+  const odd=parseFloat(document.getElementById('k-odd').value)||0;
+  const prob=parseFloat(document.getElementById('k-prob').value)/100||0;
+  const frac=parseFloat(document.getElementById('k-frac').value)||0.5;
+  if(!banca||!odd||!prob) return;
+  const b=odd-1;
+  const q=1-prob;
+  const kelly=(b*prob-q)/b;
+  const k=Math.max(0,kelly*frac);
+  const stake=banca*k;
+  const ev=b*prob-q;
+  document.getElementById('k-stake-r').textContent=fmt(stake);
+  document.getElementById('k-pct-r').textContent=fmtPct(k*100);
+  const evBox=document.getElementById('k-ev-box');
+  evBox.innerHTML=`<span style="color:${colorVal(ev)}">EV por unidade apostada: ${ev>0?'+':''}${(ev*100).toFixed(2)}%</span>`;
+}
+
+function calcStakeFixed() {
+  const banca=parseFloat(document.getElementById('sf-banca').value)||0;
+  const pct=parseFloat(document.getElementById('sf-pct').value)/100||0;
+  const odd=parseFloat(document.getElementById('sf-odd').value)||0;
+  const stake=banca*pct;
+  const retorno=stake*odd;
+  const lucro=retorno-stake;
+  document.getElementById('sf-stake').textContent=fmt(stake);
+  document.getElementById('sf-return').textContent=fmt(retorno);
+  document.getElementById('sf-profit').textContent=fmt(lucro);
+}
+
+function calcSurebet() {
+  const total=parseFloat(document.getElementById('sb-total').value)||0;
+  const odd1=parseFloat(document.getElementById('sb-odd1').value)||0;
+  const odd2=parseFloat(document.getElementById('sb-odd2').value)||0;
+  if(!total||!odd1||!odd2) return;
+  const arb=1/odd1+1/odd2;
+  const margin=((arb-1)*100).toFixed(2);
+  const s1=total/odd1/arb;
+  const s2=total/odd2/arb;
+  const profit=total/arb-total;
+  const marginEl=document.getElementById('sb-margin');
+  marginEl.textContent=(arb<1?'+':'')+margin+'%';
+  marginEl.style.color=arb<1?'var(--green)':'var(--red)';
+  document.getElementById('sb-s1').textContent=fmt(s1);
+  document.getElementById('sb-s2').textContent=fmt(s2);
+  const profEl=document.getElementById('sb-profit');
+  profEl.textContent=fmt(profit);
+  profEl.style.color=profit>0?'var(--green)':'var(--red)';
+}
+
+function calcLay() {
+  const back=parseFloat(document.getElementById('bl-back').value)||0;
+  const stake=parseFloat(document.getElementById('bl-stake').value)||0;
+  const lay=parseFloat(document.getElementById('bl-lay').value)||0;
+  const com=parseFloat(document.getElementById('bl-com').value)/100||0.05;
+  if(!back||!stake||!lay) return;
+  const layStake=(stake*back)/(lay-(lay-1)*com);
+  const profitIfBack=stake*(back-1)-(layStake*(lay-1));
+  const profitIfLay=layStake*(1-com)-stake;
+  document.getElementById('bl-laystake').textContent=fmt(layStake);
+  const pb=document.getElementById('bl-profit-back');
+  pb.textContent=fmt(profitIfBack);
+  pb.style.color=colorVal(profitIfBack);
+  const pl=document.getElementById('bl-profit-lay');
+  pl.textContent=fmt(profitIfLay);
+  pl.style.color=colorVal(profitIfLay);
+}
+
+let dutchRowCount=2;
+function initDutchRows() {
+  if(document.getElementById('dutch-rows').children.length>0) return;
+  dutchRowCount=0;
+  addDutchRow(); addDutchRow();
+}
+function addDutchRow() {
+  dutchRowCount++;
+  const row=document.createElement('div');
+  row.style.cssText='display:flex;gap:8px;align-items:center;';
+  row.innerHTML=`<span style="color:var(--muted);font-size:12px;font-family:var(--font-mono);min-width:20px;">${dutchRowCount}</span><input type="number" placeholder="Odd ${dutchRowCount}" step="0.01" style="flex:1;" oninput="calcDutch()"><button class="btn-icon" onclick="removeDutchRow(this)">✕</button>`;
+  document.getElementById('dutch-rows').appendChild(row);
+  calcDutch();
+}
+function removeDutchRow(btn) { btn.parentElement.remove(); calcDutch(); }
+function calcDutch() {
+  const total=parseFloat(document.getElementById('dutch-total').value)||0;
+  const inputs=[...document.querySelectorAll('#dutch-rows input')];
+  const odds=inputs.map(i=>parseFloat(i.value)||0).filter(o=>o>1);
+  if(!total||odds.length<2){ document.getElementById('dutch-result').innerHTML=''; return; }
+  const invSum=odds.reduce((a,o)=>a+1/o,0);
+  const stakes=odds.map(o=>total/o/invSum);
+  const returns=odds.map((o,i)=>stakes[i]*o);
+  const minReturn=Math.min(...returns);
+  const profit=minReturn-total;
+  document.getElementById('dutch-result').innerHTML=`
+    <div style="display:grid;grid-template-columns:repeat(${Math.min(odds.length,4)},1fr);gap:10px;margin-bottom:12px;">
+      ${odds.map((o,i)=>`<div style="background:var(--bg3);padding:12px;border-radius:8px;text-align:center;"><div style="font-size:10px;color:var(--muted);font-family:var(--font-mono);">SEL. ${i+1} (${o})</div><div style="font-family:var(--font-display);font-size:18px;font-weight:700;color:var(--blue);">${fmt(stakes[i])}</div></div>`).join('')}
+    </div>
+    <div style="display:flex;justify-content:space-between;font-family:var(--font-mono);font-size:14px;"><span>Retorno garantido:</span><span style="color:var(--green);">${fmt(minReturn)}</span></div>
+    <div style="display:flex;justify-content:space-between;font-family:var(--font-mono);font-size:14px;"><span>Lucro:</span><span style="color:${colorVal(profit)}">${fmt(profit)}</span></div>`;
+}
+
+// ═══════════════════════ GESTÃO DE BANCA ═══════════════════════
+function saveMovement() {
+  const val=parseFloat(document.getElementById('b-valor').value)||0;
+  if(!val) { notify('Informe o valor','error'); return; }
+  state.movements.push({
+    id:Date.now(),
+    tipo:document.getElementById('b-tipo').value,
+    casa:document.getElementById('b-casa').value,
+    valor:val,
+    data:document.getElementById('b-data').value,
+    desc:document.getElementById('b-desc').value,
+  });
+  saveState();
+  closeModal('modal-banca');
+  ['b-casa','b-valor','b-desc'].forEach(id=>document.getElementById(id).value='');
+  renderGestao();
+  renderDashboard();
+  notify('Movimentação registrada!');
+}
+
+function renderGestao() {
+  const deps=state.movements.filter(m=>m.tipo==='deposito'||m.tipo==='bonus').reduce((a,m)=>a+parseFloat(m.valor||0),0);
+  const saq=state.movements.filter(m=>m.tipo==='saque').reduce((a,m)=>a+parseFloat(m.valor||0),0);
+  const lucroApostas=computeStats().pnl;
+  const saldoTotal=(parseFloat(state.config.bancaInicial)||0)+deps-saq+lucroApostas;
+
+  document.getElementById('g-depositos').textContent=fmt(deps);
+  document.getElementById('g-saques').textContent=fmt(saq);
+  const laEl=document.getElementById('g-lucro-apostas');
+  laEl.textContent=fmt(lucroApostas);
+  laEl.style.color=colorVal(lucroApostas);
+  document.getElementById('g-saldo-total').textContent=fmt(saldoTotal);
+  document.getElementById('g-saldo-total').style.color=colorVal(saldoTotal);
+
+  // By casa
+  const casas={};
+  state.movements.forEach(m=>{ casas[m.casa||'Sem casa']=(casas[m.casa||'Sem casa']||0)+(m.tipo==='saque'?-1:1)*parseFloat(m.valor||0); });
+  state.bets.forEach(b=>{ if(b.casa) casas[b.casa]=(casas[b.casa]||0)+betPnL(b); });
+  const bancaCasas=document.getElementById('banca-casas');
+  const casaKeys=Object.keys(casas);
+  if(!casaKeys.length) { bancaCasas.innerHTML='<div style="color:var(--muted);font-size:13px;">Nenhuma movimentação</div>'; }
+  else bancaCasas.innerHTML=casaKeys.map(k=>`<div style="display:flex;justify-content:space-between;align-items:center;padding:10px;background:var(--bg3);border-radius:8px;"><span style="font-size:13px;">${k}</span><span style="font-family:var(--font-mono);color:${colorVal(casas[k])}">${fmt(casas[k])}</span></div>`).join('');
+
+  // Movements table
+  const tbody=document.getElementById('mov-tbody');
+  if(!state.movements.length) { tbody.innerHTML='<tr><td colspan="5" style="text-align:center;padding:20px;color:var(--muted);">Nenhuma movimentação</td></tr>'; return; }
+  const typeColors={deposito:'green',saque:'red',bonus:'amber'};
+  const typeLabel={deposito:'Depósito',saque:'Saque',bonus:'Bônus'};
+  tbody.innerHTML=[...state.movements].reverse().map(m=>`<tr>
+    <td style="color:var(--muted);font-size:12px;">${m.data||''}</td>
+    <td><span class="badge badge-${typeColors[m.tipo]||'gray'}">${typeLabel[m.tipo]||m.tipo}</span></td>
+    <td>${m.casa||'—'}</td>
+    <td style="font-family:var(--font-mono);color:${m.tipo==='saque'?'var(--red)':'var(--green)'};">${m.tipo==='saque'?'-':'+'} ${fmt(m.valor)}</td>
+    <td style="color:var(--muted);font-size:12px;">${m.desc||''}</td>
+  </tr>`).join('');
+}
+
+// ═══════════════════════ DIÁRIO ═══════════════════════
+function saveDiaryEntry() {
+  const title=document.getElementById('diary-title').value.trim();
+  if(!title) { notify('Informe um título','error'); return; }
+  state.diary.push({
+    id:Date.now(),
+    date:new Date().toISOString().split('T')[0],
+    title,
+    mood:document.getElementById('diary-mood').value,
+    discipline:document.getElementById('diary-disc').value,
+    notes:document.getElementById('diary-notes').value,
+    checklist:{c1:document.getElementById('c1').checked,c2:document.getElementById('c2').checked,c3:document.getElementById('c3').checked,c4:document.getElementById('c4').checked,c5:document.getElementById('c5').checked},
+  });
+  saveState();
+  ['diary-title','diary-notes','diary-disc'].forEach(id=>document.getElementById(id).value='');
+  ['c1','c2','c3','c4','c5'].forEach(id=>document.getElementById(id).checked=false);
+  renderDiary();
+  notify('Entrada salva no diário!');
+}
+
+function renderDiary() {
+  const div=document.getElementById('diary-list');
+  if(!state.diary.length) { div.innerHTML='<div class="empty-state" style="padding:30px;"><div class="empty-state-icon">◌</div><div>Nenhuma entrada ainda</div></div>'; return; }
+  const moodEmoji={excelente:'😊',bom:'🙂',neutro:'😐',ruim:'😟',pessimo:'😞'};
+  div.innerHTML=[...state.diary].reverse().map((e,i)=>`
+    <div style="padding:14px 20px;border-bottom:1px solid var(--border);">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
+        <span style="font-weight:500;font-size:13px;">${e.title}</span>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span style="font-size:16px;">${moodEmoji[e.mood]||'🙂'}</span>
+          <span style="font-size:10px;color:var(--muted);">${e.date}</span>
+        </div>
+      </div>
+      ${e.notes?`<div style="font-size:12px;color:var(--muted);line-height:1.5;">${e.notes.substring(0,120)}${e.notes.length>120?'...':''}</div>`:''}
+      ${e.discipline?`<div style="margin-top:6px;font-size:11px;color:var(--muted);">Disciplina: <span style="color:${parseInt(e.discipline)>=7?'var(--green)':parseInt(e.discipline)>=5?'var(--amber)':'var(--red)'};">${e.discipline}/10</span></div>`:''}
+    </div>`).join('');
+}
+
+// ═══════════════════════ CONFIG ═══════════════════════
+function saveConfig() {
+  state.config = {
+    bancaInicial: parseFloat(document.getElementById('cfg-banca-inicial').value)||1000,
+    stopLoss: parseFloat(document.getElementById('cfg-stop-loss').value)||5,
+    meta: parseFloat(document.getElementById('cfg-meta').value)||3,
+    stakePadrao: parseFloat(document.getElementById('cfg-stake-padrao').value)||2,
+  };
+  saveState();
+  renderDashboard();
+  notify('Configurações salvas!');
+}
+
+function loadConfig() {
+  if(state.config.bancaInicial) document.getElementById('cfg-banca-inicial').value=state.config.bancaInicial;
+  if(state.config.stopLoss) document.getElementById('cfg-stop-loss').value=state.config.stopLoss;
+  if(state.config.meta) document.getElementById('cfg-meta').value=state.config.meta;
+  if(state.config.stakePadrao) document.getElementById('cfg-stake-padrao').value=state.config.stakePadrao;
+}
+
+function exportData(type) {
+  const data=JSON.stringify(state,null,2);
+  if(type==='json'){
+    const blob=new Blob([data],{type:'application/json'});
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement('a'); a.href=url; a.download='tradeedge_backup.json'; a.click();
+  } else {
+    const rows=[['Data','Evento','Mercado','Esporte','Odd','Stake','Resultado','P&L'],...state.bets.map(b=>[b.data,b.evento,b.mercado,b.esporte,b.odd,b.stake,b.resultado,betPnL(b).toFixed(2)])];
+    const csv=rows.map(r=>r.join(',')).join('\n');
+    const blob=new Blob([csv],{type:'text/csv'});
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement('a'); a.href=url; a.download='apostas.csv'; a.click();
+  }
+  notify('Exportado com sucesso!');
+}
+
+function importData(input) {
+  const file=input.files[0]; if(!file) return;
+  const reader=new FileReader();
+  reader.onload=e=>{
+    try {
+      const data=JSON.parse(e.target.result);
+      if(data.bets) Object.assign(state,data);
+      saveState(); renderDashboard(); notify('Dados importados!');
+    } catch(err){ notify('Arquivo inválido','error'); }
+  };
+  reader.readAsText(file);
+}
+
+function clearAllData() {
+  if(!confirm('Tem certeza? Todos os dados serão apagados permanentemente!')) return;
+  state.bets=[]; state.methods=[]; state.movements=[]; state.diary=[];
+  saveState(); renderDashboard(); renderBets(); notify('Dados apagados');
+}
+
+// ═══════════════════════ INIT ═══════════════════════
+function init() {
+  // Date fields default
+  const today = new Date().toISOString().split('T')[0];
+  document.getElementById('a-data').value = today;
+  document.getElementById('b-data').value = today;
+  // App rendering is triggered by Firebase auth state (or demo login)
+  // Do NOT call renderDashboard here — showApp() handles that after auth
+}
+
+function addDemoData() {
+  const demoBets=[
+    {id:1,data:'2025-01-05',esporte:'Futebol',evento:'Man City vs Arsenal',mercado:'Resultado Final',selecao:'Man City',odd:'1.75',stake:'100',casa:'Bet365',metodo:'Value Betting',resultado:'green',notas:''},
+    {id:2,data:'2025-01-07',esporte:'Futebol',evento:'PSG vs Lyon',mercado:'Over 2.5',selecao:'Over',odd:'1.90',stake:'80',casa:'Betano',metodo:'Over/Under',resultado:'green',notas:''},
+    {id:3,data:'2025-01-10',esporte:'Basquete',evento:'Lakers vs Celtics',mercado:'Handicap',selecao:'Celtics -4.5',odd:'1.95',stake:'60',casa:'Bet365',metodo:'',resultado:'red',notas:''},
+    {id:4,data:'2025-01-12',esporte:'Futebol',evento:'Real Madrid vs Barça',mercado:'BTTS',selecao:'Sim',odd:'1.80',stake:'90',casa:'Sportingbet',metodo:'Value Betting',resultado:'green',clv:'1.75',notas:''},
+    {id:5,data:'2025-01-15',esporte:'Tênis',evento:'Djokovic vs Alcaraz',mercado:'Vencedor',selecao:'Djokovic',odd:'2.10',stake:'50',casa:'Betway',metodo:'',resultado:'red',notas:''},
+    {id:6,data:'2025-01-18',esporte:'Futebol',evento:'Liverpool vs Chelsea',mercado:'Over 2.5',selecao:'Over',odd:'1.85',stake:'100',casa:'Bet365',metodo:'Over/Under',resultado:'green',clv:'1.80',notas:''},
+    {id:7,data:'2025-01-22',esporte:'Futebol',evento:'Bayern vs Dortmund',mercado:'Resultado Final',selecao:'Bayern',odd:'1.65',stake:'120',casa:'Betano',metodo:'Value Betting',resultado:'green',notas:''},
+    {id:8,data:'2025-01-25',esporte:'Futebol',evento:'Juventus vs Milan',mercado:'Empate/Fim',selecao:'Empate',odd:'3.20',stake:'40',casa:'Bet365',metodo:'',resultado:'red',notas:''},
+    {id:9,data:'2025-02-02',esporte:'Futebol',evento:'Flamengo vs Palmeiras',mercado:'Over 2.5',selecao:'Over',odd:'2.00',stake:'75',casa:'Betano',metodo:'Over/Under',resultado:'green',clv:'1.92',notas:''},
+    {id:10,data:'2025-02-08',esporte:'Basquete',evento:'Warriors vs Nets',mercado:'Over 215.5',selecao:'Over',odd:'1.90',stake:'80',casa:'Bet365',metodo:'',resultado:'green',notas:''},
+  ];
+  const demoMethods=[
+    {id:1,nome:'Value Betting',esporte:'Futebol',status:'ativo',wrAlvo:'60',oddAlvo:'1.80',desc:'Buscar odds acima do valor real da probabilidade. Foco em mercados menos líquidos.'},
+    {id:2,nome:'Over/Under',esporte:'Futebol',status:'validando',wrAlvo:'58',oddAlvo:'1.90',desc:'Análise estatística de médias de gols. Filtros: ligas de alto nível, times com média >2.5 gols.'},
+  ];
+  state.bets=demoBets;
+  state.methods=demoMethods;
+  state.config.bancaInicial=1000;
+  state.movements=[{id:1,tipo:'deposito',casa:'Bet365',valor:500,data:'2025-01-01',desc:'Depósito inicial'},{id:2,tipo:'deposito',casa:'Betano',valor:500,data:'2025-01-01',desc:'Depósito inicial'}];
+  saveState();
+}
+
+init();
+</script>
+
+<!-- ═══════════════════════ FIREBASE + AUTH ═══════════════════════ -->
+<script type="module">
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword,
+         onAuthStateChanged, signOut, sendPasswordResetEmail,
+         updateProfile } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+import { getFirestore, doc, setDoc, getDoc, onSnapshot }
+  from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+
+// ─── CONFIGURAÇÃO FIREBASE ────────────────────────────────────────────
+// INSTRUÇÕES: Substitua os valores abaixo pelos do SEU projeto Firebase.
+// Como fazer:
+//  1. Acesse https://console.firebase.google.com
+//  2. Clique em "Adicionar projeto" → dê um nome (ex: tradeedge-pro)
+//  3. No menu lateral, clique no ícone "</>" (Web) para registrar o app
+//  4. Copie o objeto firebaseConfig e cole aqui substituindo os valores abaixo
+//  5. No menu lateral, vá em Authentication → Ativar provedor "E-mail/senha"
+//  6. No menu lateral, vá em Firestore Database → Criar banco de dados (modo produção)
+//  7. Em Regras do Firestore, cole:
+//     rules_version = '2';
+//     service cloud.firestore { match /databases/{database}/documents {
+//       match /users/{userId} { allow read, write: if request.auth != null && request.auth.uid == userId; }
+//     }}
+
+const firebaseConfig = {
+  apiKey:            "AIzaSyDNe9L5ArpCzeizhckO7Pq1cBxIb-cPfbs",
+  authDomain:        "tradeedge-b1990.firebaseapp.com",
+  projectId:         "tradeedge-b1990",
+  storageBucket:     "tradeedge-b1990.firebasestorage.app",
+  messagingSenderId: "704181762599",
+  appId:             "1:704181762599:web:c61e1ecfa403fb3af12c02"
+};
+// ─────────────────────────────────────────────────────────────────────
+
+const DEMO_MODE = firebaseConfig.apiKey === "SUBSTITUIR_apiKey";
+
+let app, auth, db, currentUser = null, unsubSnapshot = null, syncTimeout = null;
+
+if (!DEMO_MODE) {
+  app  = initializeApp(firebaseConfig);
+  auth = getAuth(app);
+  db   = getFirestore(app);
+}
+
+// ─── SYNC STATUS UI ──────────────────────────────────────────────────
+function setSyncStatus(status) {
+  const dot  = document.getElementById('sync-dot');
+  const text = document.getElementById('sync-text');
+  if (!dot) return;
+  dot.className = '';
+  if (status === 'syncing')    { dot.classList.add('syncing'); text.textContent = 'Salvando…'; }
+  else if (status === 'error') { dot.classList.add('error');   text.textContent = 'Erro sync'; }
+  else                         { text.textContent = 'Sincronizado'; }
+}
+
+// ─── CLOUD SAVE (debounced 1.5s) ─────────────────────────────────────
+window._cloudSaveState = async function() {
+  if (DEMO_MODE || !currentUser) return;
+  clearTimeout(syncTimeout);
+  setSyncStatus('syncing');
+  syncTimeout = setTimeout(async () => {
+    try {
+      const payload = {
+        bets:      state.bets,
+        methods:   state.methods,
+        movements: state.movements,
+        diary:     state.diary,
+        config:    state.config,
+        updatedAt: Date.now(),
+      };
+      await setDoc(doc(db, 'users', currentUser.uid), payload);
+      setSyncStatus('ok');
+    } catch(e) {
+      console.error('Sync error:', e);
+      setSyncStatus('error');
+    }
+  }, 1500);
+};
+
+// Override saveState to also trigger cloud sync
+const _origSaveState = window.saveState;
+window.saveState = function() {
+  _origSaveState();
+  window._cloudSaveState();
+};
+
+// ─── CLOUD LOAD ───────────────────────────────────────────────────────
+async function loadFromCloud(uid) {
+  setSyncStatus('syncing');
+  try {
+    const snap = await getDoc(doc(db, 'users', uid));
+    if (snap.exists()) {
+      const data = snap.data();
+      if (data.bets)      state.bets      = data.bets;
+      if (data.methods)   state.methods   = data.methods;
+      if (data.movements) state.movements = data.movements;
+      if (data.diary)     state.diary     = data.diary;
+      if (data.config)    state.config    = { ...state.config, ...data.config };
+      // Also persist locally as backup
+      try { localStorage.setItem('tradeedge_data', JSON.stringify(state)); } catch(e){}
+    }
+    setSyncStatus('ok');
+  } catch(e) {
+    console.error('Load error:', e);
+    setSyncStatus('error');
+  }
+}
+
+// ─── FORCE SYNC ───────────────────────────────────────────────────────
+window.forcSync = async function() {
+  if (DEMO_MODE || !currentUser) { notify('Modo demonstração — configure o Firebase para sincronizar', 'error'); return; }
+  clearTimeout(syncTimeout);
+  setSyncStatus('syncing');
+  try {
+    await setDoc(doc(db, 'users', currentUser.uid), {
+      bets: state.bets, methods: state.methods,
+      movements: state.movements, diary: state.diary,
+      config: state.config, updatedAt: Date.now(),
+    });
+    setSyncStatus('ok');
+    notify('Dados sincronizados com sucesso!');
+  } catch(e) { setSyncStatus('error'); notify('Erro ao sincronizar', 'error'); }
+};
+
+// ─── LOGIN UI ─────────────────────────────────────────────────────────
+let loginMode = 'login';
+
+window.switchLoginTab = function(mode) {
+  loginMode = mode;
+  document.getElementById('tab-login').classList.toggle('active', mode==='login');
+  document.getElementById('tab-register').classList.toggle('active', mode==='register');
+  document.getElementById('register-name-field').style.display = mode==='register' ? 'block' : 'none';
+  document.getElementById('forgot-link').style.display = mode==='login' ? 'block' : 'none';
+  document.getElementById('login-btn').textContent = mode==='login' ? 'Entrar' : 'Criar conta';
+  document.getElementById('login-error').style.display = 'none';
+};
+
+window.doAuth = async function() {
+  const email    = document.getElementById('login-email').value.trim();
+  const password = document.getElementById('login-password').value;
+  const name     = document.getElementById('login-name').value.trim();
+  const errEl    = document.getElementById('login-error');
+  const btn      = document.getElementById('login-btn');
+
+  if (!email || !password) { showLoginError('Preencha e-mail e senha.'); return; }
+  if (loginMode === 'register' && password.length < 6) {
+    showLoginError('A senha deve ter pelo menos 6 caracteres.'); return;
+  }
+
+  // DEMO MODE — bypass Firebase
+  if (DEMO_MODE) {
+    showApp({ uid:'demo', email, displayName: name||email.split('@')[0] });
+    return;
+  }
+
+  btn.disabled = true;
+  btn.textContent = 'Aguarde…';
+  errEl.style.display = 'none';
+
+  try {
+    let cred;
+    if (loginMode === 'login') {
+      cred = await signInWithEmailAndPassword(auth, email, password);
+    } else {
+      cred = await createUserWithEmailAndPassword(auth, email, password);
+      if (name) await updateProfile(cred.user, { displayName: name });
+    }
+  } catch(e) {
+    btn.disabled = false;
+    btn.textContent = loginMode==='login' ? 'Entrar' : 'Criar conta';
+    const msgs = {
+      'auth/user-not-found':      'E-mail não encontrado.',
+      'auth/wrong-password':      'Senha incorreta.',
+      'auth/email-already-in-use':'Este e-mail já está em uso.',
+      'auth/invalid-email':       'E-mail inválido.',
+      'auth/weak-password':       'Senha muito fraca (mínimo 6 caracteres).',
+      'auth/invalid-credential':  'E-mail ou senha incorretos.',
+      'auth/too-many-requests':   'Muitas tentativas. Tente novamente mais tarde.',
+    };
+    showLoginError(msgs[e.code] || 'Erro: ' + e.message);
+  }
+};
+
+window.doForgotPassword = async function() {
+  const email = document.getElementById('login-email').value.trim();
+  if (!email) { showLoginError('Digite seu e-mail acima para redefinir a senha.'); return; }
+  if (DEMO_MODE) { notify('Configure o Firebase para usar esta função.', 'error'); return; }
+  try {
+    await sendPasswordResetEmail(auth, email);
+    showLoginError('');
+    notify('E-mail de redefinição enviado!');
+  } catch(e) { showLoginError('Não foi possível enviar o e-mail. Verifique o endereço.'); }
+};
+
+window.doLogout = async function() {
+  if (!confirm('Deseja sair da sua conta?')) return;
+  if (!DEMO_MODE) await signOut(auth);
+  currentUser = null;
+  document.getElementById('main-app').style.display = 'none';
+  document.getElementById('login-screen').style.display = 'flex';
+  document.getElementById('login-email').value = '';
+  document.getElementById('login-password').value = '';
+};
+
+function showLoginError(msg) {
+  const el = document.getElementById('login-error');
+  el.textContent = msg;
+  el.style.display = msg ? 'block' : 'none';
+}
+
+// ─── SHOW APP AFTER LOGIN ─────────────────────────────────────────────
+async function showApp(user) {
+  currentUser = user;
+
+  // Load from cloud first, fallback to localStorage
+  if (!DEMO_MODE) {
+    await loadFromCloud(user.uid);
+  } else {
+    // Demo: load localStorage or demo data
+    try {
+      const saved = localStorage.getItem('tradeedge_data');
+      if (saved) Object.assign(state, JSON.parse(saved));
+    } catch(e) {}
+    if (!state.bets.length) addDemoData();
+  }
+
+  // Update user UI
+  const email = user.email || '';
+  const displayName = user.displayName || email.split('@')[0] || 'Trader';
+  const initials = displayName.slice(0,2).toUpperCase();
+  document.getElementById('user-avatar').textContent = initials;
+  document.getElementById('user-email-short').textContent = displayName;
+
+  document.getElementById('login-screen').style.display = 'none';
+  document.getElementById('main-app').style.display = 'grid';
+
+  loadConfig();
+  renderDashboard();
+  document.getElementById('badge-apostas').textContent = state.bets.length;
+
+  if (DEMO_MODE) {
+    setSyncStatus('ok');
+    document.getElementById('sync-text').textContent = 'Local (demo)';
+  }
+}
+
+// ─── AUTH STATE LISTENER ─────────────────────────────────────────────
+if (!DEMO_MODE) {
+  onAuthStateChanged(auth, async (user) => {
+    if (user) {
+      await showApp(user);
+    } else {
+      document.getElementById('login-screen').style.display = 'flex';
+      document.getElementById('main-app').style.display = 'none';
+    }
+  });
+} else {
+  // Demo mode — show login, user clicks to enter
+  document.getElementById('login-screen').style.display = 'flex';
+  document.getElementById('login-btn').textContent = 'Entrar (modo demo)';
+}
+
+</script>
+</body>
+</html>

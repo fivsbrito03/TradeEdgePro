@@ -1,0 +1,223 @@
+================================================================================
+  TRADEEDGE PRO — GUIA DE INSTALAÇÃO NA NUVEM (Firebase Hosting)
+================================================================================
+
+ESTRUTURA DE ARQUIVOS
+─────────────────────
+tradeedge-deploy/
+├── firebase.json            ← configuração do Firebase (não mexa)
+├── firestore.rules          ← regras de segurança do banco (não mexa)
+├── firestore.indexes.json   ← índices do banco (não mexa)
+└── public/
+    └── index.html           ← o aplicativo TradeEdge Pro
+
+================================================================================
+PARTE 1 — CRIAR O PROJETO NO FIREBASE (site)
+================================================================================
+
+PASSO 1 — Criar conta Google (se ainda não tiver)
+  → Acesse https://accounts.google.com e crie uma conta gratuita.
+
+PASSO 2 — Acessar o Firebase Console
+  → Acesse https://console.firebase.google.com
+  → Clique em "Criar um projeto" (ou "Adicionar projeto")
+
+PASSO 3 — Configurar o projeto
+  → Digite um nome, por exemplo: tradeedge-pro
+  → Clique em Continuar
+  → Na tela do Google Analytics, pode desativar (não é necessário)
+  → Clique em "Criar projeto"
+  → Aguarde alguns segundos e clique em "Continuar"
+
+PASSO 4 — Registrar o app Web
+  → Na tela inicial do projeto, clique no ícone "</>  " (Web)
+     (fica na seção "Adicionar um app ao seu projeto")
+  → Em "Apelido do app", digite: TradeEdge Pro
+  → MARQUE a opção "Configurar o Firebase Hosting para este app"
+  → Clique em "Registrar app"
+  → Uma janela vai aparecer com um bloco de código assim:
+
+     const firebaseConfig = {
+       apiKey: "AIzaSy...",
+       authDomain: "tradeedge-pro.firebaseapp.com",
+       projectId: "tradeedge-pro",
+       storageBucket: "tradeedge-pro.appspot.com",
+       messagingSenderId: "123456789",
+       appId: "1:123456789:web:abcdef"
+     };
+
+  → COPIE ESSE BLOCO INTEIRO — você vai precisar dele no Passo 8
+  → Clique em "Próxima: Instalar o Firebase CLI" e depois em "Continuar no console"
+
+PASSO 5 — Ativar Autenticação por E-mail/Senha
+  → No menu lateral esquerdo, clique em "Authentication"
+  → Clique em "Primeiros passos"
+  → Na aba "Método de login", clique em "E-mail/senha"
+  → Ative a primeira chave (E-mail/senha)
+  → Clique em "Salvar"
+
+PASSO 6 — Criar o Banco de Dados (Firestore)
+  → No menu lateral, clique em "Firestore Database"
+  → Clique em "Criar banco de dados"
+  → Selecione "Iniciar no modo de produção"  ← importante
+  → Em "Local do Cloud Firestore", escolha: nam5 (us-central)
+     (ou qualquer região — não afeta o funcionamento)
+  → Clique em "Ativar" e aguarde
+
+PASSO 7 — Configurar as Regras de Segurança do Banco
+  → Ainda no Firestore, clique na aba "Regras"
+  → Você vai ver um texto. APAGUE tudo e cole exatamente isto:
+
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{userId} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+    }
+  }
+}
+
+  → Clique em "Publicar"
+  → Pronto — isso garante que cada usuário só acessa os próprios dados.
+
+================================================================================
+PARTE 2 — EDITAR O ARQUIVO index.html
+================================================================================
+
+PASSO 8 — Colar as credenciais no aplicativo
+  → Abra a pasta tradeedge-deploy/public/
+  → Abra o arquivo index.html com o Bloco de Notas (Windows) ou TextEdit (Mac)
+     Dica Windows: clique com botão direito → "Abrir com" → Bloco de Notas
+     Dica Mac: clique com botão direito → "Abrir com" → TextEdit
+  
+  → Use a busca (Ctrl+H no Windows / Cmd+H no Mac) para localizar e substituir
+    cada campo abaixo pelo valor que você copiou no Passo 4:
+
+     SUBSTITUIR_apiKey           →  cole o valor de apiKey
+     SUBSTITUIR_authDomain       →  cole o valor de authDomain
+     SUBSTITUIR_projectId        →  cole o valor de projectId
+     SUBSTITUIR_storageBucket    →  cole o valor de storageBucket
+     SUBSTITUIR_messagingSenderId →  cole o valor de messagingSenderId
+     SUBSTITUIR_appId            →  cole o valor de appId
+
+  EXEMPLO — antes:
+     apiKey: "SUBSTITUIR_apiKey",
+
+  EXEMPLO — depois:
+     apiKey: "AIzaSyBxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+
+  → Salve o arquivo (Ctrl+S)
+
+================================================================================
+PARTE 3 — INSTALAR O FIREBASE CLI E FAZER O DEPLOY
+================================================================================
+
+PASSO 9 — Instalar o Node.js
+  → Acesse https://nodejs.org
+  → Baixe e instale a versão "LTS" (a recomendada)
+  → Durante a instalação, clique em "Next" em tudo, sem mudar nada
+
+PASSO 10 — Instalar o Firebase CLI
+  → Abra o Terminal (Mac) ou Prompt de Comando / PowerShell (Windows)
+     Windows: pressione a tecla Windows + R, digite "cmd", clique OK
+     Mac: pressione Cmd + Espaço, digite "Terminal", pressione Enter
+  
+  → Digite o seguinte comando e pressione Enter:
+
+     npm install -g firebase-tools
+
+  → Aguarde a instalação terminar (pode levar 1-2 minutos)
+
+PASSO 11 — Fazer login no Firebase pelo Terminal
+  → No mesmo terminal, digite:
+
+     firebase login
+
+  → Pressione Enter. O navegador vai abrir pedindo para você entrar
+    com a mesma conta Google que usou no Passo 2
+  → Autorize o acesso
+  → Volte ao terminal — deve aparecer "Success! Logged in as seu@email.com"
+
+PASSO 12 — Navegar até a pasta do projeto
+  → No terminal, navegue até a pasta tradeedge-deploy.
+  
+  Se a pasta está na sua Área de Trabalho:
+    Windows: cd %USERPROFILE%\Desktop\tradeedge-deploy
+    Mac:     cd ~/Desktop/tradeedge-deploy
+
+  Se estiver em outro lugar, use cd seguido do caminho completo.
+  Exemplo Windows: cd C:\Users\SeuNome\Downloads\tradeedge-deploy
+  Exemplo Mac:     cd /Users/seunome/Downloads/tradeedge-deploy
+
+PASSO 13 — Inicializar o Firebase no projeto
+  → No terminal (dentro da pasta tradeedge-deploy), digite:
+
+     firebase use --add
+
+  → Uma lista de projetos vai aparecer. Use as setas do teclado para
+    selecionar "tradeedge-pro" (ou o nome que você criou)
+  → Pressione Enter
+  → Quando perguntar "What alias do you want to use?", digite: default
+  → Pressione Enter
+
+PASSO 14 — Fazer o Deploy (publicar na internet)
+  → No terminal, digite:
+
+     firebase deploy
+
+  → Aguarde. No final vai aparecer algo como:
+
+     ✔  Deploy complete!
+     Hosting URL: https://tradeedge-pro.web.app
+
+  → Esse é o endereço do seu aplicativo na internet!
+  → Copie e abra no navegador. Pronto!
+
+================================================================================
+PARTE 4 — USAR O APLICATIVO
+================================================================================
+
+PRIMEIRO ACESSO
+  → Acesse o link que apareceu após o deploy (ex: https://tradeedge-pro.web.app)
+  → Na tela de login, clique em "Criar conta"
+  → Digite seu e-mail e uma senha (mínimo 6 caracteres)
+  → Clique em "Criar conta"
+  → Você entrará direto no app com seus dados salvos na nuvem
+
+PRÓXIMOS ACESSOS
+  → Acesse o mesmo link de qualquer dispositivo
+  → Digite seu e-mail e senha
+  → Seus dados carregam automaticamente
+
+SINCRONIZAÇÃO AUTOMÁTICA
+  → Toda vez que você salvar uma aposta, o indicador no topo mostra "Salvando..."
+  → Em 1-2 segundos vira "Sincronizado" — seus dados estão na nuvem
+  → Use em celular, tablet, outro computador — tudo sincronizado
+
+ESQUECI A SENHA
+  → Na tela de login, clique em "Esqueci minha senha"
+  → Digite seu e-mail e clique — você receberá um e-mail de redefinição
+
+================================================================================
+PARTE 5 — ATUALIZAR O APP NO FUTURO
+================================================================================
+
+Se você receber um novo arquivo index.html com melhorias:
+  1. Repita o Passo 8 (colar as credenciais no novo arquivo)
+  2. Coloque o novo arquivo na pasta tradeedge-deploy/public/ substituindo o antigo
+  3. No terminal, dentro da pasta tradeedge-deploy, rode novamente:
+     firebase deploy
+  4. Pronto — o app atualizado estará disponível no mesmo link
+
+================================================================================
+SUPORTE
+================================================================================
+
+Plano gratuito do Firebase (Spark) inclui:
+  • 1 GB de armazenamento no banco de dados
+  • 50.000 leituras e 20.000 escritas por dia
+  • Hospedagem com SSL (https) incluído
+  • Suficiente para uso pessoal por muitos anos
+
+Para dúvidas sobre o Firebase: https://firebase.google.com/support
+================================================================================
